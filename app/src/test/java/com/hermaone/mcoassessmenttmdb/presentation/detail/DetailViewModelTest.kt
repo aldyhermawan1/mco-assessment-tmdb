@@ -177,4 +177,14 @@ class DetailViewModelTest {
             assertEquals(DetailEffect.NavigateBack, awaitItem())
         }
     }
+
+    @Test
+    fun `leaving for another screen stops the trailer`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onIntent(DetailIntent.PlayTrailer)
+
+        viewModel.onIntent(DetailIntent.ClickSeeAllReviews)
+
+        assertEquals(TrailerPlayback.IDLE, viewModel.state.value.playback)
+    }
 }

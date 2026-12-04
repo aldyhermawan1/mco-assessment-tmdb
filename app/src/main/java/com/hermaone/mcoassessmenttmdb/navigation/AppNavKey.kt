@@ -35,3 +35,7 @@ data class MediaListDestination(val mediaType: MediaType, val source: Source) : 
 /** One movie or TV show. */
 @Serializable
 data class DetailDestination(val mediaType: MediaType, val id: Int) : AppNavKey
+
+/** Every review of one title. The title rides along for the top bar. */
+@Serializable
+data class ReviewsDestination(val mediaType: MediaType, val id: Int, val title: String) : AppNavKey

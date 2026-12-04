@@ -39,8 +39,13 @@ class DetailViewModel(
                 sendEffect(DetailEffect.OpenUrl(trailer.watchUrl))
             }
 
-            is DetailIntent.ClickGenre -> sendEffect(DetailEffect.NavigateToGenre(current.mediaType, intent.genre))
+            is DetailIntent.ClickGenre -> {
+                stopTrailer()
+                sendEffect(DetailEffect.NavigateToGenre(current.mediaType, intent.genre))
+            }
+
             DetailIntent.ClickSeeAllReviews -> {
+                stopTrailer()
                 val title = (current.detail as? ScreenState.Success)?.data?.title.orEmpty()
                 sendEffect(DetailEffect.NavigateToReviews(current.mediaType, current.id, title))
             }
@@ -52,6 +57,13 @@ class DetailViewModel(
         is DetailEvent.TrailerChanged -> currentState.copy(trailer = event.trailer)
         is DetailEvent.ReviewsChanged -> currentState.copy(reviews = event.reviews)
         is DetailEvent.PlaybackChanged -> currentState.copy(playback = event.playback)
+    }
+
+    /** Leaving the screen releases the player, so it must not start by itself again on return. */
+    private fun stopTrailer() {
+        if (state.value.playback == TrailerPlayback.PLAYING) {
+            sendEvent(DetailEvent.PlaybackChanged(TrailerPlayback.IDLE))
+        }
     }
 
     private fun load(part: Part) {

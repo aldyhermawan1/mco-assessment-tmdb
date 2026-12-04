@@ -46,8 +46,8 @@ jobs:
           # sdk.dir from a developer machine would point at a path that doesn't exist here
           printf '%s\n' "$LOCAL_PROPERTIES" | grep -v '^sdk\.dir=' > local.properties
           mkdir -p jks
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > jks/mco-assessment-tmdb-keystore
-
+          # Pasting into the secret often adds \r, \n or spaces (e.g. from Set-Clipboard), which base64 -d rejects
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > jks/mco-assessment-tmdb-keystore
       - name: Unit tests and build APKs
         run: |
           chmod +x gradlew

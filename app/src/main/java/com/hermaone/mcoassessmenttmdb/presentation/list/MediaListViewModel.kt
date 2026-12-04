@@ -5,10 +5,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.hermaone.mcoassessmenttmdb.core.base.BaseMviViewModel
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
-import com.hermaone.mcoassessmenttmdb.domain.list.usecase.GetGenreNamesUseCase
+import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenreNamesUseCase
 import com.hermaone.mcoassessmenttmdb.domain.list.usecase.GetMediaListUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -23,7 +23,7 @@ class MediaListViewModel(
     MediaListState(mediaType, source),
 ) {
 
-    val items: Flow<PagingData<MediaListItem>> = getMediaListUseCase(mediaType, source).cachedIn(viewModelScope)
+    val items: Flow<PagingData<MediaItem>> = getMediaListUseCase(mediaType, source).cachedIn(viewModelScope)
 
     init {
         // The chosen layout survives process death

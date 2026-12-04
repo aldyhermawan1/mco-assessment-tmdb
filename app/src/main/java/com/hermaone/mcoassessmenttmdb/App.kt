@@ -19,7 +19,6 @@ import com.hermaone.mcoassessmenttmdb.navigation.slideInFromLeft
 import com.hermaone.mcoassessmenttmdb.navigation.slideInFromRight
 import com.hermaone.mcoassessmenttmdb.navigation.slideOutToLeft
 import com.hermaone.mcoassessmenttmdb.navigation.slideOutToRight
-import com.hermaone.mcoassessmenttmdb.presentation.discover.discoverMovieNavigation
 import com.hermaone.mcoassessmenttmdb.presentation.home.homeNavigation
 import com.hermaone.mcoassessmenttmdb.presentation.list.mediaListNavigation
 import com.hermaone.mcoassessmenttmdb.presentation.search.searchNavigation
@@ -55,7 +54,6 @@ fun App() {
             homeNavigation(backStack)
             searchNavigation(backStack)
             mediaListNavigation(backStack)
-            discoverMovieNavigation(backStack)
         },
         transitionSpec = { slideInFromRight() togetherWith slideOutToLeft() },
         popTransitionSpec = { slideInFromLeft() togetherWith slideOutToRight() },

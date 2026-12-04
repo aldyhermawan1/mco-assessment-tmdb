@@ -2,13 +2,12 @@ package com.hermaone.mcoassessmenttmdb.presentation.search
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.hermaone.mcoassessmenttmdb.core.base.BaseMviViewModel
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
+import com.hermaone.mcoassessmenttmdb.core.pagination.loadingPagingData
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.search.usecase.SearchMediaUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -29,12 +28,12 @@ class SearchViewModel(
 
     /** A new pager starts for each settled query, cancelling the one before. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val results: Flow<PagingData<SearchResult>> = state
+    val results: Flow<PagingData<MediaItem>> = state
         .map { it.searchedQuery }
         .distinctUntilChanged()
         .flatMapLatest { query ->
             // Drops the previous results, so they never show under a new query
-            if (query == null) flowOf(loadingData()) else searchMediaUseCase(mediaType, query)
+            if (query == null) flowOf(loadingPagingData()) else searchMediaUseCase(mediaType, query)
         }
         .cachedIn(viewModelScope)
 
@@ -82,14 +81,6 @@ class SearchViewModel(
         debounceJob?.cancel()
         if (state.value.isPending) sendEvent(SearchEvent.QuerySettled(state.value.query.trim()))
     }
-
-    private fun loadingData(): PagingData<SearchResult> = PagingData.empty(
-        sourceLoadStates = LoadStates(
-            refresh = LoadState.Loading,
-            prepend = LoadState.NotLoading(endOfPaginationReached = false),
-            append = LoadState.NotLoading(endOfPaginationReached = false),
-        ),
-    )
 
     private companion object {
         const val KEY_QUERY = "query"

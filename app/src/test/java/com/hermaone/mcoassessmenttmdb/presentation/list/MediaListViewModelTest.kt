@@ -2,12 +2,12 @@ package com.hermaone.mcoassessmenttmdb.presentation.list
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
-import com.hermaone.mcoassessmenttmdb.domain.list.usecase.GetGenreNamesUseCase
+import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenreNamesUseCase
 import com.hermaone.mcoassessmenttmdb.domain.list.usecase.GetMediaListUseCase
 import io.mockk.coEvery
 import io.mockk.every
@@ -109,7 +109,7 @@ class MediaListViewModelTest {
     @Test
     fun `clicks become navigation effects`() = runTest(dispatcher) {
         val viewModel = viewModel()
-        val item = MediaListItem(7, "Title", null, null, null, null, emptyList())
+        val item = MediaItem(7, "Title", null, null, null, null, emptyList())
 
         viewModel.effect.test {
             viewModel.onIntent(MediaListIntent.ClickItem(item))

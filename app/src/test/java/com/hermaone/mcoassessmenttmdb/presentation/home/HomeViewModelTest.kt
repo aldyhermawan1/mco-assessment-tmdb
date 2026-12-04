@@ -2,12 +2,13 @@ package com.hermaone.mcoassessmenttmdb.presentation.home
 
 import app.cash.turbine.test
 import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
+import com.hermaone.mcoassessmenttmdb.presentation.common.ScreenError
 import com.hermaone.mcoassessmenttmdb.core.exceptions.ConnectionLostException
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.home.usecase.GetGenresUseCase
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenresUseCase
 import com.hermaone.mcoassessmenttmdb.domain.home.usecase.GetHomeSectionUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -82,14 +83,14 @@ class HomeViewModelTest {
         coEvery { getGenres(any()) } throws ConnectionLostException(null)
         coEvery { getSection(any(), any()) } throws ConnectionLostException(null)
 
-        assertEquals(HomeError.OFFLINE, viewModel().state.value.movies.fullScreenError)
+        assertEquals(ScreenError.OFFLINE, viewModel().state.value.movies.fullScreenError)
     }
 
     @Test
     fun `a rejected token takes over the whole tab`() {
         coEvery { getGenres(any()) } throws ApiException(httpStatusCode = 401)
 
-        assertEquals(HomeError.UNAUTHORIZED, viewModel().state.value.movies.fullScreenError)
+        assertEquals(ScreenError.UNAUTHORIZED, viewModel().state.value.movies.fullScreenError)
     }
 
     @Test

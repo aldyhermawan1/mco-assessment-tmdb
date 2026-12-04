@@ -3,7 +3,7 @@ package com.hermaone.mcoassessmenttmdb.presentation.list
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
 import com.hermaone.mcoassessmenttmdb.navigation.AppNavKey
 import com.hermaone.mcoassessmenttmdb.navigation.MediaListDestination

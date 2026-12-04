@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -34,30 +34,29 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.LoadState
-import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.hermaone.mcoassessmenttmdb.R
+import com.hermaone.mcoassessmenttmdb.core.pagination.loadingPagingData
 import com.hermaone.mcoassessmenttmdb.core.state.Render
-import com.hermaone.mcoassessmenttmdb.core.state.renderAppend
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
-import com.hermaone.mcoassessmenttmdb.presentation.common.AppendLoading
-import com.hermaone.mcoassessmenttmdb.presentation.common.EndOfList
+import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenError
 import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenMessage
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaCard
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaCardSkeleton
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRow
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRowSkeleton
-import com.hermaone.mcoassessmenttmdb.presentation.common.PagingAppendError
-import com.hermaone.mcoassessmenttmdb.presentation.common.PagingFullScreenError
+import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRowSkeletonWidths
+import com.hermaone.mcoassessmenttmdb.presentation.common.labelRes
 import com.hermaone.mcoassessmenttmdb.presentation.common.mediaMeta
+import com.hermaone.mcoassessmenttmdb.presentation.common.pagingFooter
 import com.hermaone.mcoassessmenttmdb.presentation.common.titleRes
+import com.hermaone.mcoassessmenttmdb.presentation.common.toScreenError
 import com.hermaone.mcoassessmenttmdb.presentation.list.components.ListLayoutToggle
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 import kotlinx.coroutines.flow.flowOf
@@ -95,7 +94,7 @@ fun MediaListRoute(
 @Composable
 fun MediaListScreen(
     state: MediaListState,
-    items: LazyPagingItems<MediaListItem>,
+    items: LazyPagingItems<MediaItem>,
     onIntent: (MediaListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -118,7 +117,7 @@ fun MediaListScreen(
         // The title is in the top bar from the start, so only the content waits for the first page
         items.Render(
             onLoading = { MediaListSkeleton(state.layout, content) },
-            onError = { error -> PagingFullScreenError(error, items::retry, content) },
+            onError = { error -> FullScreenError(error.toScreenError(), items::retry, content) },
             onEmpty = {
                 FullScreenMessage(
                     title = stringResource(R.string.list_empty_title),
@@ -141,9 +140,7 @@ private fun MediaListTopBar(
         is MediaListSource.Section -> stringResource(source.section.titleRes(state.mediaType))
         is MediaListSource.ByGenre -> source.genre.name
     }
-    val subtitle = stringResource(
-        if (state.mediaType == MediaType.MOVIE) R.string.home_tab_movies else R.string.home_tab_tv,
-    )
+    val subtitle = stringResource(state.mediaType.labelRes())
     Column {
         Row(
             modifier = Modifier
@@ -156,7 +153,7 @@ private fun MediaListTopBar(
             IconButton(onClick = onBack) {
                 Icon(
                     painter = painterResource(R.drawable.ic_back),
-                    contentDescription = stringResource(R.string.list_back),
+                    contentDescription = stringResource(R.string.action_back),
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -183,7 +180,7 @@ private fun MediaListTopBar(
 @Composable
 private fun MediaListContent(
     state: MediaListState,
-    items: LazyPagingItems<MediaListItem>,
+    items: LazyPagingItems<MediaItem>,
     gridState: LazyGridState,
     onIntent: (MediaListIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -223,20 +220,12 @@ private fun MediaListContent(
                 )
             }
         }
-        renderAppend(
-            items = items,
-            onLoading = { AppendLoading() },
-            onError = { error -> PagingAppendError(error = error, onRetry = items::retry) },
-        )
-        val append = items.loadState.append
-        if (append is LoadState.NotLoading && append.endOfPaginationReached) {
-            item(key = "end", span = { GridItemSpan(maxLineSpan) }) { EndOfList() }
-        }
+        pagingFooter(items)
     }
 }
 
 /** Up to [MAX_GENRES] genre names, or null when none are known. */
-private fun genreLine(item: MediaListItem, names: Map<Int, String>): String? =
+private fun genreLine(item: MediaItem, names: Map<Int, String>): String? =
     item.genreIds
         .mapNotNull(names::get)
         .take(MAX_GENRES)
@@ -256,7 +245,7 @@ private fun MediaListSkeleton(layout: ListLayout, modifier: Modifier = Modifier)
     ) {
         when (layout) {
             ListLayout.GRID -> items(SKELETON_CARDS) { MediaCardSkeleton() }
-            ListLayout.ROW -> items(SKELETON_ROW_WIDTHS.size) { MediaRowSkeleton(SKELETON_ROW_WIDTHS[it]) }
+            ListLayout.ROW -> items(MediaRowSkeletonWidths) { MediaRowSkeleton(it) }
         }
     }
 }
@@ -283,22 +272,14 @@ private val ListLayout.rowGap
 
 private const val MAX_GENRES = 3
 private const val SKELETON_CARDS = 12
-private val SKELETON_ROW_WIDTHS = listOf(0.72f, 0.58f, 0.8f, 0.64f, 0.76f, 0.52f, 0.68f)
 
 @Preview
 @Composable
 private fun MediaListScreenLoadingPreview() {
-    val loading = PagingData.empty<MediaListItem>(
-        sourceLoadStates = LoadStates(
-            refresh = LoadState.Loading,
-            prepend = LoadState.NotLoading(endOfPaginationReached = false),
-            append = LoadState.NotLoading(endOfPaginationReached = false),
-        ),
-    )
     MCOAssessmentTMDBTheme {
         MediaListScreen(
             state = MediaListState(MediaType.MOVIE, MediaListSource.Section(HomeSection.TRENDING)),
-            items = flowOf(loading).collectAsLazyPagingItems(),
+            items = flowOf(loadingPagingData<MediaItem>()).collectAsLazyPagingItems(),
             onIntent = {},
         )
     }
@@ -308,7 +289,7 @@ private fun MediaListScreenLoadingPreview() {
 @Composable
 private fun MediaListScreenRowPreview() {
     val items = List(6) {
-        MediaListItem(it, "Movie title", null, "2026-01-12", 8.4, "Overview, three lines max.", listOf(28, 18))
+        MediaItem(it, "Movie title", null, "2026-01-12", 8.4, "Overview, three lines max.", listOf(28, 18))
     }
     MCOAssessmentTMDBTheme {
         MediaListScreen(

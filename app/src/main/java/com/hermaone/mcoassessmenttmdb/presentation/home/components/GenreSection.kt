@@ -28,7 +28,7 @@ import com.hermaone.mcoassessmenttmdb.presentation.common.ShimmerBox
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.core.state.Render
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 
 @Composable

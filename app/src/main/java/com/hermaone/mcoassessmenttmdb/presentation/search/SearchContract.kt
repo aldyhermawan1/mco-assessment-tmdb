@@ -1,7 +1,7 @@
 package com.hermaone.mcoassessmenttmdb.presentation.search
 
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 
 /** What the user did. Sent by the UI through `onIntent`. */
 sealed interface SearchIntent {
@@ -9,7 +9,7 @@ sealed interface SearchIntent {
     data object ClearQuery : SearchIntent
     data object SubmitQuery : SearchIntent
     data object ClickBack : SearchIntent
-    data class ClickItem(val item: SearchResult) : SearchIntent
+    data class ClickItem(val item: MediaItem) : SearchIntent
 }
 
 /** What happened. The only input of `reduce`. */

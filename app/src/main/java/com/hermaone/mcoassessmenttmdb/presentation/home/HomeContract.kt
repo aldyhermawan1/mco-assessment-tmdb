@@ -1,12 +1,12 @@
 package com.hermaone.mcoassessmenttmdb.presentation.home
 
-import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
-import com.hermaone.mcoassessmenttmdb.core.exceptions.HostResolutionException
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.presentation.common.ScreenError
+import com.hermaone.mcoassessmenttmdb.presentation.common.toScreenError
 
 /** What the user did. Sent by the UI through `onIntent`. */
 sealed interface HomeIntent {
@@ -34,9 +34,6 @@ sealed interface HomeEvent {
     data class RefreshingChanged(val mediaType: MediaType, val isRefreshing: Boolean) : HomeEvent
 }
 
-/** An error that replaces the whole tab instead of a single part of it. */
-enum class HomeError { OFFLINE, UNAUTHORIZED, GENERIC }
-
 /** One tab. Every part loads and fails on its own. */
 data class HomeTabState(
     val genres: ScreenState<List<Genre>> = ScreenState.Loading,
@@ -45,31 +42,25 @@ data class HomeTabState(
     val isRefreshing: Boolean = false,
 ) {
     /** Set when the token is rejected, or when nothing at all could be loaded. */
-    val fullScreenError: HomeError?
+    val fullScreenError: ScreenError?
         get() {
             val parts: List<ScreenState<Any>> = listOf(genres) + sections.values
-            val errors = parts.map { it.toHomeError() }
+            val errors = parts.map { it.toScreenError() }
             return when {
-                HomeError.UNAUTHORIZED in errors -> HomeError.UNAUTHORIZED
+                ScreenError.UNAUTHORIZED in errors -> ScreenError.UNAUTHORIZED
                 errors.any { it == null } -> null
-                HomeError.OFFLINE in errors -> HomeError.OFFLINE
-                else -> HomeError.GENERIC
+                ScreenError.OFFLINE in errors -> ScreenError.OFFLINE
+                else -> ScreenError.GENERIC
             }
         }
 
-    private fun ScreenState<Any>.toHomeError(): HomeError? = when (this) {
-        ScreenState.Offline -> HomeError.OFFLINE
-        is ScreenState.Error -> when {
-            throwable is HostResolutionException -> HomeError.OFFLINE
-            (throwable as? ApiException)?.httpStatusCode == HTTP_UNAUTHORIZED -> HomeError.UNAUTHORIZED
-            else -> HomeError.GENERIC
-        }
-
+    /** Null for a part that loaded or is loading. */
+    private fun ScreenState<Any>.toScreenError(): ScreenError? = when (this) {
+        ScreenState.Offline -> ScreenError.OFFLINE
+        is ScreenState.Error -> throwable.toScreenError()
         else -> null
     }
 }
-
-internal const val HTTP_UNAUTHORIZED = 401
 
 /** What the UI renders. */
 data class HomeState(

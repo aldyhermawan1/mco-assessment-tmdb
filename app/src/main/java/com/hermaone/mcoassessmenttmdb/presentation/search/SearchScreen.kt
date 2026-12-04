@@ -32,22 +32,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.core.state.Render
-import com.hermaone.mcoassessmenttmdb.core.state.renderAppend
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
-import com.hermaone.mcoassessmenttmdb.presentation.common.AppendLoading
-import com.hermaone.mcoassessmenttmdb.presentation.common.EndOfList
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
+import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenError
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRow
 import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRowSkeleton
-import com.hermaone.mcoassessmenttmdb.presentation.common.PagingAppendError
-import com.hermaone.mcoassessmenttmdb.presentation.common.PagingFullScreenError
-import com.hermaone.mcoassessmenttmdb.presentation.common.ratingLabel
+import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRowSkeletonWidths
+import com.hermaone.mcoassessmenttmdb.presentation.common.mediaMeta
+import com.hermaone.mcoassessmenttmdb.presentation.common.pagingFooter
+import com.hermaone.mcoassessmenttmdb.presentation.common.searchHintRes
+import com.hermaone.mcoassessmenttmdb.presentation.common.toScreenError
 import com.hermaone.mcoassessmenttmdb.presentation.search.components.SearchField
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 import kotlinx.coroutines.flow.flowOf
@@ -87,7 +86,7 @@ fun SearchRoute(
 @Composable
 fun SearchScreen(
     state: SearchState,
-    results: LazyPagingItems<SearchResult>,
+    results: LazyPagingItems<MediaItem>,
     onIntent: (SearchIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -97,13 +96,7 @@ fun SearchScreen(
             Column {
                 SearchField(
                     query = state.query,
-                    hint = stringResource(
-                        if (state.mediaType == MediaType.MOVIE) {
-                            R.string.home_search_movies
-                        } else {
-                            R.string.home_search_tv
-                        },
-                    ),
+                    hint = stringResource(state.mediaType.searchHintRes()),
                     onQueryChange = { onIntent(SearchIntent.ChangeQuery(it)) },
                     onClear = { onIntent(SearchIntent.ClearQuery) },
                     onSubmit = { onIntent(SearchIntent.SubmitQuery) },
@@ -132,7 +125,7 @@ fun SearchScreen(
 @Composable
 private fun SearchResults(
     state: SearchState,
-    results: LazyPagingItems<SearchResult>,
+    results: LazyPagingItems<MediaItem>,
     onIntent: (SearchIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -140,7 +133,7 @@ private fun SearchResults(
     val listState = rememberLazyListState()
     results.Render(
         onLoading = { SearchSkeleton(modifier) },
-        onError = { error -> PagingFullScreenError(error, results::retry, modifier) },
+        onError = { error -> FullScreenError(error.toScreenError(), results::retry, modifier) },
         onEmpty = {
             SearchMessage(
                 title = stringResource(R.string.search_empty_title, state.searchedQuery.orEmpty()),
@@ -157,22 +150,13 @@ private fun SearchResults(
                         MediaRow(
                             title = result.title,
                             posterUrl = result.posterUrl,
-                            meta = (result.releaseYear ?: stringResource(R.string.home_date_tba)) +
-                                " · " + ratingLabel(result.rating),
+                            meta = mediaMeta(state.mediaType, result.releaseDate, result.rating),
                             overview = result.overview,
                             onClick = { onIntent(SearchIntent.ClickItem(result)) },
                         )
                     }
                 }
-                renderAppend(
-                    items = items,
-                    onLoading = { AppendLoading() },
-                    onError = { error -> PagingAppendError(error = error, onRetry = items::retry) },
-                )
-                val append = items.loadState.append
-                if (append is LoadState.NotLoading && append.endOfPaginationReached) {
-                    item(key = "end") { EndOfList() }
-                }
+                pagingFooter(items)
             }
         },
     )
@@ -241,7 +225,7 @@ private fun SearchMessage(
 @Composable
 private fun SearchSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier.verticalScroll(rememberScrollState(), enabled = false)) {
-        listOf(0.72f, 0.58f, 0.8f, 0.64f, 0.76f, 0.52f, 0.68f).forEach { MediaRowSkeleton(it) }
+        MediaRowSkeletonWidths.forEach { MediaRowSkeleton(it) }
     }
 }
 
@@ -251,7 +235,7 @@ private fun SearchScreenIdlePreview() {
     MCOAssessmentTMDBTheme {
         SearchScreen(
             state = SearchState(MediaType.MOVIE, query = "du"),
-            results = flowOf(PagingData.empty<SearchResult>()).collectAsLazyPagingItems(),
+            results = flowOf(PagingData.empty<MediaItem>()).collectAsLazyPagingItems(),
             onIntent = {},
         )
     }

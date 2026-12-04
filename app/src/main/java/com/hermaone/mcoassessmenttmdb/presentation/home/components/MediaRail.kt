@@ -32,9 +32,9 @@ import com.hermaone.mcoassessmenttmdb.presentation.common.titleRes
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.core.state.Render
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 
 /** One titled, horizontally scrolling Home section in any of its states. */

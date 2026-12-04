@@ -2,12 +2,12 @@ package com.hermaone.mcoassessmenttmdb.presentation.home
 
 import androidx.lifecycle.viewModelScope
 import com.hermaone.mcoassessmenttmdb.core.base.BaseMviViewModel
-import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
+import com.hermaone.mcoassessmenttmdb.core.extensions.isUnauthorized
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
 import com.hermaone.mcoassessmenttmdb.core.state.isSuccess
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.home.usecase.GetGenresUseCase
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenresUseCase
 import com.hermaone.mcoassessmenttmdb.domain.home.usecase.GetHomeSectionUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
@@ -134,8 +134,7 @@ class HomeViewModel(
                 onError = { error ->
                     onFailed()
                     // A rejected token must surface even over old content
-                    val rejected = (error as? ApiException)?.httpStatusCode == HTTP_UNAUTHORIZED
-                    if (!current().isSuccess() || rejected) emit(ScreenState.error(error))
+                    if (!current().isSuccess() || error.isUnauthorized()) emit(ScreenState.error(error))
                 },
                 onSuccess = { emit(ScreenState.success(it)) },
                 block = fetch,

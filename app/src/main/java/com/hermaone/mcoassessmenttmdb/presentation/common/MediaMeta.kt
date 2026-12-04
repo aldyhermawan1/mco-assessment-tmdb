@@ -65,6 +65,14 @@ fun mediaMeta(mediaType: MediaType, releaseDate: String?, rating: Double?, upcom
 fun ratingLabel(rating: Double?): String =
     rating?.let { "★ " + String.format(Locale.US, "%.1f", it) } ?: stringResource(R.string.media_not_rated)
 
+/** TMDB's `yyyy-MM-dd` as `12 Mar 2026`, or null when it cannot be read. */
+fun formatDate(value: String?): String? =
+    value?.let(::parseDate)?.let { SimpleDateFormat("d MMM yyyy", Locale.US).format(it) }
+
+/** The year of TMDB's `yyyy-MM-dd`, or null when it cannot be read. */
+fun yearOf(value: String?): String? =
+    value?.let(::parseDate)?.let { SimpleDateFormat("yyyy", Locale.US).format(it) }
+
 private fun parseDate(value: String): Date? = try {
     SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value)
 } catch (_: ParseException) {

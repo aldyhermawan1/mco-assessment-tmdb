@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -21,7 +22,12 @@ import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 
 /** Stands in for one part of a screen that failed or is empty, leaving the rest visible. */
 @Composable
-fun InlineMessage(message: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
+fun InlineMessage(
+    message: String,
+    modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
+    title: String? = null,
+) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -34,6 +40,14 @@ fun InlineMessage(message: String, modifier: Modifier = Modifier, onRetry: (() -
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Text(text = message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             if (onRetry != null) {
                 Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
@@ -53,6 +67,7 @@ private fun InlineMessagePreview() {
             ) {
                 InlineMessage(message = "Couldn't load Top rated", onRetry = {})
                 InlineMessage(message = "Nothing here yet.")
+                InlineMessage(title = "No reviews yet", message = "Nobody has reviewed this title on TMDB.")
             }
         }
     }

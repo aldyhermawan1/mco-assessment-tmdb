@@ -78,6 +78,7 @@ dependencies {
     implementation(libs.bundles.koin)
 
     implementation(libs.bundles.coil)
+    implementation(libs.youtube.player)
     implementation(libs.timber)
 
     testImplementation(libs.bundles.unit.testing)

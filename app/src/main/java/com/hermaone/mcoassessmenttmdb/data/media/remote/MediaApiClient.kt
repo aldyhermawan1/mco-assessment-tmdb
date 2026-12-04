@@ -1,6 +1,9 @@
 package com.hermaone.mcoassessmenttmdb.data.media.remote
 
 import com.hermaone.mcoassessmenttmdb.core.network.model.PagedResponse
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.MediaDetailResponse
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.ReviewResponse
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.VideoListResponse
 import com.hermaone.mcoassessmenttmdb.data.media.model.response.GenreListResponse
 import com.hermaone.mcoassessmenttmdb.data.media.model.response.MediaItemResponse
 import retrofit2.Response
@@ -43,4 +46,17 @@ interface MediaApiClient {
         @Query("page") page: Int,
         @Query("include_adult") includeAdult: Boolean = false,
     ): ApiPage
+
+    @GET("{type}/{id}")
+    suspend fun getDetail(@Path("type") type: String, @Path("id") id: Int): Response<MediaDetailResponse>
+
+    @GET("{type}/{id}/videos")
+    suspend fun getVideos(@Path("type") type: String, @Path("id") id: Int): Response<VideoListResponse>
+
+    @GET("{type}/{id}/reviews")
+    suspend fun getReviews(
+        @Path("type") type: String,
+        @Path("id") id: Int,
+        @Query("page") page: Int,
+    ): Response<PagedResponse<ReviewResponse>>
 }

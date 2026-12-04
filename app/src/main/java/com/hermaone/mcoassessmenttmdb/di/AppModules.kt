@@ -11,4 +11,5 @@ val appModules = listOf(
     homeModule,
     searchModule,
     mediaListModule,
+    detailModule,
 )

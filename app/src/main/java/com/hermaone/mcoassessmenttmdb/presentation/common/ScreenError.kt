@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.hermaone.mcoassessmenttmdb.R
+import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
 import com.hermaone.mcoassessmenttmdb.core.extensions.isOffline
 import com.hermaone.mcoassessmenttmdb.core.extensions.isUnauthorized
 
@@ -14,6 +15,13 @@ fun Throwable.toScreenError(): ScreenError = when {
     isOffline() -> ScreenError.OFFLINE
     isUnauthorized() -> ScreenError.UNAUTHORIZED
     else -> ScreenError.GENERIC
+}
+
+/** Null for a part that loaded or is loading. */
+fun ScreenState<*>.toScreenError(): ScreenError? = when (this) {
+    ScreenState.Offline -> ScreenError.OFFLINE
+    is ScreenState.Error -> throwable.toScreenError()
+    else -> null
 }
 
 /** Replaces a whole screen's content when nothing could be loaded. */

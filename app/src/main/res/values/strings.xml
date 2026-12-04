@@ -61,4 +61,41 @@
     <string name="list_title_rank">%1$d. %2$s</string>
     <string name="list_empty_title">Nothing here yet</string>
     <string name="list_empty_message">TMDB has no titles for this list right now. Check back later.</string>
+
+    <string name="detail_play_trailer">Play trailer</string>
+    <string name="detail_trailer_unplayable_title">Can\'t play this video here</string>
+    <string name="detail_trailer_unplayable_message">The owner blocks playing it in other apps.</string>
+    <string name="detail_watch_on_youtube">Watch on YouTube</string>
+    <string name="detail_backdrop">Backdrop of %1$s</string>
+    <string name="detail_poster">Poster of %1$s</string>
+    <string name="detail_rating_votes">/ 10 · %1$s votes</string>
+    <string name="detail_not_rated">Not rated yet</string>
+    <string name="detail_runtime_hours">%1$dh %2$dm</string>
+    <string name="detail_runtime_minutes">%1$d min</string>
+    <plurals name="detail_seasons">
+        <item quantity="one">%1$d season</item>
+        <item quantity="other">%1$d seasons</item>
+    </plurals>
+    <string name="detail_overview">Overview</string>
+    <string name="detail_overview_empty">No overview available yet.</string>
+    <string name="detail_more">More</string>
+    <string name="detail_less">Less</string>
+    <string name="detail_release_date">Release date</string>
+    <string name="detail_first_air_date">First air date</string>
+    <string name="detail_runtime">Runtime</string>
+    <string name="detail_episode_runtime">Episode runtime</string>
+    <string name="detail_original_language">Original language</string>
+    <string name="detail_status">Status</string>
+    <string name="detail_budget">Budget</string>
+    <string name="detail_revenue">Revenue</string>
+    <string name="detail_seasons_label">Seasons</string>
+    <string name="detail_episodes_label">Episodes</string>
+    <string name="detail_networks">Networks</string>
+    <string name="detail_reviews">Reviews</string>
+    <string name="detail_reviews_count">(%1$s)</string>
+    <string name="detail_reviews_error">Couldn\'t load reviews</string>
+    <string name="detail_reviews_empty_title">No reviews yet</string>
+    <string name="detail_reviews_empty_message">Nobody has reviewed this title on TMDB.</string>
+    <string name="detail_review_rating">★ %1$s/10</string>
+    <string name="detail_review_no_rating">No rating</string>
 </resources>

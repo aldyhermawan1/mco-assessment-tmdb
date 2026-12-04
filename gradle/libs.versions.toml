@@ -33,6 +33,9 @@ paging = "3.5.3"
 # Image
 coil = "3.6.3"
 
+# Video
+youtubePlayer = "13.1.0"
+
 # Logging
 timber = "5.0.1"
 
@@ -100,6 +103,9 @@ paging-compose = { group = "androidx.paging", name = "paging-compose", version.r
 # Image
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
+
+# Video
+youtube-player = { group = "com.pierfrancescosoffritti.androidyoutubeplayer", name = "core", version.ref = "youtubePlayer" }
 
 # Logging
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }

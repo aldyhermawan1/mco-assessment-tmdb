@@ -24,4 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "MCO Assessment TMDB"
 include(":app")
+include(":core")
  

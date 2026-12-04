@@ -36,11 +36,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
-import com.hermaone.mcoassessmenttmdb.domain.home.model.Genre
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenMessage
+import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenError
+import com.hermaone.mcoassessmenttmdb.presentation.common.labelRes
+import com.hermaone.mcoassessmenttmdb.presentation.common.searchHintRes
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.GenreSection
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.MediaRail
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.SearchBarButton
@@ -105,9 +107,7 @@ fun HomeScreen(
         ) {
             HomeHeader(mediaType)
             SearchBarButton(
-                hint = stringResource(
-                    if (mediaType == MediaType.MOVIE) R.string.home_search_movies else R.string.home_search_tv,
-                ),
+                hint = stringResource(mediaType.searchHintRes()),
                 onClick = { onIntent(HomeIntent.ClickSearch) },
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -140,7 +140,7 @@ private fun HomeTabContent(
             if (error != null) {
                 // Inside the list so pull to refresh still works
                 item(key = "error") {
-                    HomeFullScreenError(
+                    FullScreenError(
                         error = error,
                         onRetry = { onIntent(HomeIntent.RetryAll) },
                         modifier = Modifier.fillParentMaxSize(),
@@ -172,22 +172,6 @@ private fun HomeTabContent(
 }
 
 @Composable
-private fun HomeFullScreenError(error: HomeError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val (title, message) = when (error) {
-        HomeError.OFFLINE -> R.string.home_offline_title to R.string.home_offline_message
-        HomeError.UNAUTHORIZED -> R.string.home_unauthorized_title to R.string.error_unauthorized
-        HomeError.GENERIC -> R.string.home_error_title to R.string.home_error_message
-    }
-    FullScreenMessage(
-        title = stringResource(title),
-        message = stringResource(message),
-        // Retrying cannot fix a rejected token
-        onRetry = onRetry.takeIf { error != HomeError.UNAUTHORIZED },
-        modifier = modifier,
-    )
-}
-
-@Composable
 private fun HomeHeader(mediaType: MediaType) {
     Row(
         modifier = Modifier
@@ -197,7 +181,7 @@ private fun HomeHeader(mediaType: MediaType) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(mediaType.titleRes),
+            text = stringResource(mediaType.labelRes()),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
@@ -224,17 +208,11 @@ private fun HomeBottomBar(selected: MediaType, onSelect: (MediaType) -> Unit) {
                         contentDescription = null,
                     )
                 },
-                label = { Text(stringResource(type.titleRes)) },
+                label = { Text(stringResource(type.labelRes())) },
             )
         }
     }
 }
-
-private val MediaType.titleRes: Int
-    get() = when (this) {
-        MediaType.MOVIE -> R.string.home_tab_movies
-        MediaType.TV -> R.string.home_tab_tv
-    }
 
 @Preview
 @Composable

@@ -34,6 +34,9 @@ import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 private val PosterWidth = 56.dp
 private val PosterHeight = 84.dp
 
+/** Title widths of the [MediaRowSkeleton]s that stand in for a first page, so the rows do not look cloned. */
+val MediaRowSkeletonWidths = listOf(0.72f, 0.58f, 0.8f, 0.64f, 0.76f, 0.52f, 0.68f)
+
 /** A small poster beside the title, one [meta] line and the [overview]. */
 @Composable
 fun MediaRow(

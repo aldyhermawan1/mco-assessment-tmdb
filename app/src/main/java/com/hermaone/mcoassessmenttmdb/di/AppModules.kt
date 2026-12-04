@@ -7,7 +7,7 @@ import com.hermaone.mcoassessmenttmdb.core.network.di.networkModule
 val appModules = listOf(
     coreModule,
     networkModule,
-    movieModule,
+    mediaModule,
     homeModule,
     searchModule,
     mediaListModule,

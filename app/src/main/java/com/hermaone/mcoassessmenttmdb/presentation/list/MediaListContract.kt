@@ -1,14 +1,14 @@
 package com.hermaone.mcoassessmenttmdb.presentation.list
 
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListItem
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
 
 /** What the user did. Sent by the UI through `onIntent`. */
 sealed interface MediaListIntent {
     data object ClickBack : MediaListIntent
     data class SelectLayout(val layout: ListLayout) : MediaListIntent
-    data class ClickItem(val item: MediaListItem) : MediaListIntent
+    data class ClickItem(val item: MediaItem) : MediaListIntent
 }
 
 /** What happened. The only input of `reduce`. */

@@ -2,8 +2,8 @@ package com.hermaone.mcoassessmenttmdb.presentation.search
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
-import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.search.usecase.SearchMediaUseCase
 import io.mockk.every
 import io.mockk.mockk
@@ -128,7 +128,7 @@ class SearchViewModelTest {
         val viewModel = viewModel()
 
         viewModel.effect.test {
-            viewModel.onIntent(SearchIntent.ClickItem(SearchResult(7, "Dune", null, null, null, null)))
+            viewModel.onIntent(SearchIntent.ClickItem(MediaItem(7, "Dune", null, null, null, null)))
 
             assertEquals(SearchEffect.NavigateToDetail(MediaType.TV, 7), awaitItem())
         }

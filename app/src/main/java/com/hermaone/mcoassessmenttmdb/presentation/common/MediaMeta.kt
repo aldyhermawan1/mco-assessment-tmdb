@@ -4,12 +4,26 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.hermaone.mcoassessmenttmdb.R
-import com.hermaone.mcoassessmenttmdb.domain.home.model.HomeSection
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
+import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** "Movies" or "TV shows". */
+@StringRes
+fun MediaType.labelRes(): Int = when (this) {
+    MediaType.MOVIE -> R.string.media_type_movies
+    MediaType.TV -> R.string.media_type_tv
+}
+
+/** The search hint for the media type. */
+@StringRes
+fun MediaType.searchHintRes(): Int = when (this) {
+    MediaType.MOVIE -> R.string.media_search_movies
+    MediaType.TV -> R.string.media_search_tv
+}
 
 /** The title of a Home section, as on its rail and its full list. */
 @StringRes
@@ -27,7 +41,7 @@ fun HomeSection.titleRes(mediaType: MediaType): Int = when (this) {
 @Composable
 fun mediaMeta(mediaType: MediaType, releaseDate: String?, rating: Double?, upcoming: Boolean = false): String {
     val date = releaseDate?.let(::parseDate)
-    val tba = stringResource(R.string.home_date_tba)
+    val tba = stringResource(R.string.media_date_tba)
 
     if (upcoming) {
         if (date == null) return tba
@@ -49,7 +63,7 @@ fun mediaMeta(mediaType: MediaType, releaseDate: String?, rating: Double?, upcom
 /** `★ 7.8`, or the not-rated label when nobody voted. */
 @Composable
 fun ratingLabel(rating: Double?): String =
-    rating?.let { "★ " + String.format(Locale.US, "%.1f", it) } ?: stringResource(R.string.home_not_rated)
+    rating?.let { "★ " + String.format(Locale.US, "%.1f", it) } ?: stringResource(R.string.media_not_rated)
 
 private fun parseDate(value: String): Date? = try {
     SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value)

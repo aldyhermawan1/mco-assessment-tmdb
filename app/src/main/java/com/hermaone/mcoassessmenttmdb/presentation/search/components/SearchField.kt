@@ -64,7 +64,7 @@ fun SearchField(
         IconButton(onClick = onBack) {
             Icon(
                 painter = painterResource(R.drawable.ic_back),
-                contentDescription = stringResource(R.string.search_back),
+                contentDescription = stringResource(R.string.action_back),
             )
         }
         TextField(

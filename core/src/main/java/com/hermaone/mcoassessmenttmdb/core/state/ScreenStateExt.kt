@@ -1,6 +1,8 @@
 package com.hermaone.mcoassessmenttmdb.core.state
 
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.paging.LoadState
@@ -86,6 +88,19 @@ fun <T : Any> LazyListScope.renderAppend(
     when (val append = items.loadState.append) {
         is LoadState.Loading -> item(key = "append_loading") { onLoading() }
         is LoadState.Error -> item(key = "append_error") { onError(append.error) }
+        is LoadState.NotLoading -> Unit
+    }
+}
+
+/** Grid version of [renderAppend]: the footer spans the whole row. */
+fun <T : Any> LazyGridScope.renderAppend(
+    items: LazyPagingItems<T>,
+    onLoading: @Composable () -> Unit = {},
+    onError: @Composable (throwable: Throwable) -> Unit = {},
+) {
+    when (val append = items.loadState.append) {
+        is LoadState.Loading -> item(key = "append_loading", span = { GridItemSpan(maxLineSpan) }) { onLoading() }
+        is LoadState.Error -> item(key = "append_error", span = { GridItemSpan(maxLineSpan) }) { onError(append.error) }
         is LoadState.NotLoading -> Unit
     }
 }

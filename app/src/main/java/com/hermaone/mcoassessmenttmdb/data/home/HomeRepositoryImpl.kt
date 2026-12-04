@@ -1,5 +1,6 @@
 package com.hermaone.mcoassessmenttmdb.data.home
 
+import com.hermaone.mcoassessmenttmdb.data.home.local.GenreCache
 import com.hermaone.mcoassessmenttmdb.data.home.mapper.toDomain
 import com.hermaone.mcoassessmenttmdb.data.home.remote.HomeRemoteDataSource
 import com.hermaone.mcoassessmenttmdb.domain.home.HomeRepository
@@ -13,10 +14,16 @@ import java.util.Locale
 
 class HomeRepositoryImpl(
     override val remoteDataSource: HomeRemoteDataSource,
+    private val genreCache: GenreCache,
 ) : HomeRepository {
 
     override suspend fun getGenres(mediaType: MediaType): List<Genre> =
-        remoteDataSource.getGenres(mediaType.path).map { it.toDomain() }
+        remoteDataSource.getGenres(mediaType.path)
+            .map { it.toDomain() }
+            .also { genreCache[mediaType] = it }
+
+    override suspend fun getCachedGenres(mediaType: MediaType): List<Genre> =
+        genreCache[mediaType] ?: getGenres(mediaType)
 
     override suspend fun getSection(mediaType: MediaType, section: HomeSection): List<MediaItem> =
         when (section) {

@@ -1,4 +1,4 @@
-package com.hermaone.mcoassessmenttmdb.presentation.search.components
+package com.hermaone.mcoassessmenttmdb.presentation.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,23 +23,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.hermaone.mcoassessmenttmdb.R
-import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
-import com.hermaone.mcoassessmenttmdb.presentation.common.ShimmerBox
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
-import java.util.Locale
 
 private val PosterWidth = 56.dp
 private val PosterHeight = 84.dp
 
+/** A small poster beside the title, one [meta] line and the [overview]. */
 @Composable
-fun SearchResultRow(result: SearchResult, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun MediaRow(
+    title: String,
+    posterUrl: String?,
+    meta: String,
+    overview: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    overviewMaxLines: Int = 2,
+) {
     Column(modifier = modifier.clickable(onClick = onClick)) {
         Row(
             modifier = Modifier
@@ -54,7 +59,7 @@ fun SearchResultRow(result: SearchResult, onClick: () -> Unit, modifier: Modifie
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                if (result.posterUrl == null) {
+                if (posterUrl == null) {
                     Icon(
                         painter = painterResource(R.drawable.ic_movie),
                         contentDescription = null,
@@ -62,7 +67,7 @@ fun SearchResultRow(result: SearchResult, onClick: () -> Unit, modifier: Modifie
                     )
                 }
                 AsyncImage(
-                    model = result.posterUrl,
+                    model = posterUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -70,27 +75,25 @@ fun SearchResultRow(result: SearchResult, onClick: () -> Unit, modifier: Modifie
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = result.title,
+                    text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val year = result.releaseYear ?: stringResource(R.string.home_date_tba)
-                val rating = result.rating
-                    ?.let { "★ " + String.format(Locale.US, "%.1f", it) }
-                    ?: stringResource(R.string.home_not_rated)
                 Text(
-                    text = "$year · $rating",
+                    text = meta,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                result.overview?.let {
+                overview?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = overviewMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -101,7 +104,7 @@ fun SearchResultRow(result: SearchResult, onClick: () -> Unit, modifier: Modifie
 }
 
 @Composable
-fun SearchResultRowSkeleton(titleFraction: Float, modifier: Modifier = Modifier) {
+fun MediaRowSkeleton(titleFraction: Float, modifier: Modifier = Modifier) {
     val line = RoundedCornerShape(4.dp)
     Column(modifier = modifier) {
         Row(
@@ -127,16 +130,25 @@ fun SearchResultRowSkeleton(titleFraction: Float, modifier: Modifier = Modifier)
 
 @PreviewLightDark
 @Composable
-private fun SearchResultRowPreview() {
+private fun MediaRowPreview() {
     MCOAssessmentTMDBTheme {
         Surface {
             Column {
-                SearchResultRow(
-                    result = SearchResult(1, "Dune", null, "2021", 7.8, "Paul Atreides arrives on Arrakis."),
+                MediaRow(
+                    title = "Dune",
+                    posterUrl = null,
+                    meta = "2021 · ★ 7.8",
+                    overview = "Paul Atreides arrives on Arrakis.",
                     onClick = {},
                 )
-                SearchResultRow(result = SearchResult(2, "Untitled", null, null, null, null), onClick = {})
-                SearchResultRowSkeleton(titleFraction = 0.72f)
+                MediaRow(
+                    title = "Untitled",
+                    posterUrl = null,
+                    meta = "Release date TBA · N/A",
+                    overview = null,
+                    onClick = {},
+                )
+                MediaRowSkeleton(titleFraction = 0.72f)
             }
         }
     }

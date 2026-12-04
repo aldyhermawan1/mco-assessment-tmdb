@@ -1,4 +1,4 @@
-package com.hermaone.mcoassessmenttmdb.presentation.home.components
+package com.hermaone.mcoassessmenttmdb.presentation.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,38 +32,40 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.hermaone.mcoassessmenttmdb.presentation.common.ShimmerBox
 import com.hermaone.mcoassessmenttmdb.R
-import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 import com.hermaone.mcoassessmenttmdb.ui.theme.TmdbDarkBlue
 import com.hermaone.mcoassessmenttmdb.ui.theme.TmdbLightGreen
 
-private val PosterWidth = 112.dp
-private val PosterHeight = 168.dp
+/** The width of a card in a horizontal rail. In a grid, size it through the modifier instead. */
+val MediaCardRailWidth = 112.dp
 
+private const val POSTER_RATIO = 2f / 3f
+
+/** A poster with the title and one line of [meta] under it. Its width comes from [modifier]. */
 @Composable
 fun MediaCard(
-    item: MediaItem,
-    rank: Int,
+    title: String,
+    posterUrl: String?,
     meta: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    rank: Int? = null,
 ) {
     Column(
         modifier = modifier
-            .width(PosterWidth)
             .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick),
     ) {
         Box(
             modifier = Modifier
-                .size(width = PosterWidth, height = PosterHeight)
+                .fillMaxWidth()
+                .aspectRatio(POSTER_RATIO)
                 .clip(RoundedCornerShape(8.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             // Only when there is no poster; a transparent loading image would show it otherwise
-            if (item.posterUrl == null) {
+            if (posterUrl == null) {
                 Icon(
                     painter = painterResource(R.drawable.ic_movie),
                     contentDescription = null,
@@ -72,29 +76,31 @@ fun MediaCard(
                 )
             }
             AsyncImage(
-                model = item.posterUrl,
+                model = posterUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-            Text(
-                text = rank.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = TmdbLightGreen,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(6.dp)
-                    .defaultMinSize(minWidth = 22.dp)
-                    .background(TmdbDarkBlue, CircleShape)
-                    .padding(horizontal = 4.dp, vertical = 3.dp),
-            )
+            if (rank != null) {
+                Text(
+                    text = rank.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = TmdbLightGreen,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(6.dp)
+                        .defaultMinSize(minWidth = 22.dp)
+                        .background(TmdbDarkBlue, CircleShape)
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
+                )
+            }
         }
         Text(
-            text = item.title,
+            text = title,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
-            // Fixed line count keeps every rail the same height
+            // Fixed line count keeps every card in a row the same height
             minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -112,20 +118,25 @@ fun MediaCard(
 
 @Composable
 fun MediaCardSkeleton(modifier: Modifier = Modifier) {
-    Column(modifier = modifier.width(PosterWidth)) {
-        ShimmerBox(RoundedCornerShape(8.dp), Modifier.size(width = PosterWidth, height = PosterHeight))
+    Column(modifier = modifier) {
+        ShimmerBox(
+            RoundedCornerShape(8.dp),
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(POSTER_RATIO),
+        )
         ShimmerBox(
             RoundedCornerShape(4.dp),
             Modifier
                 .padding(top = 8.dp)
-                .width(96.dp)
+                .fillMaxWidth(0.85f)
                 .height(13.dp),
         )
         ShimmerBox(
             RoundedCornerShape(4.dp),
             Modifier
                 .padding(top = 8.dp)
-                .width(64.dp)
+                .fillMaxWidth(0.55f)
                 .height(11.dp),
         )
     }
@@ -141,12 +152,14 @@ private fun MediaCardPreview() {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 MediaCard(
-                    item = MediaItem(1, "Movie title", null, "2026-01-12", 7.8),
-                    rank = 1,
+                    title = "Movie title",
+                    posterUrl = null,
                     meta = "★ 7.8 · 2026",
                     onClick = {},
+                    rank = 1,
+                    modifier = Modifier.width(MediaCardRailWidth),
                 )
-                MediaCardSkeleton()
+                MediaCardSkeleton(Modifier.width(MediaCardRailWidth))
             }
         }
     }

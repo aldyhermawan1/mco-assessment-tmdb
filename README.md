@@ -7,6 +7,19 @@ A native Android app for browsing movies and TV shows with [The Movie Database (
 
 Built with Kotlin and Jetpack Compose. It uses Clean Architecture (data → domain → presentation), MVI for the presentation layer and Koin for dependency injection.
 
+**[Download the latest APK](https://github.com/aldyhermawan1/mco-assessment-tmdb/releases/latest)** (take the `-release.apk` file)
+
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/home.png" width="200" alt="Home screen"><br>Home</td>
+<td align="center"><img src="docs/screenshots/list.png" width="200" alt="List screen"><br>List</td>
+<td align="center"><img src="docs/screenshots/search.png" width="200" alt="Search screen"><br>Search</td>
+<td align="center"><img src="docs/screenshots/detail.png" width="200" alt="Detail screen"><br>Detail</td>
+</tr>
+</table>
+
 ## Features
 
 | Screen | What it does |
@@ -153,7 +166,9 @@ Interceptors run in this order, outermost first:
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Dependency rule:** presentation → domain ← data. The domain layer is plain Kotlin and depends on neither of the other two. The data layer implements the domain's repository interfaces.
+**Dependency rule:** presentation → domain ← data. The domain layer depends on neither of the other two. The data layer implements the domain's repository interfaces.
+
+The domain is plain Kotlin with one deliberate exception: paged repositories and use cases return Paging 3's `Flow<PagingData<T>>`. Wrapping it in an own type would mean rebuilding what Paging already does (load states, retry, caching) for little gain.
 
 ### Layout of `:app`
 

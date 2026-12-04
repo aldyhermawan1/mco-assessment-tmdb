@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -13,6 +14,19 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use(::load)
 }
 
+fun xorObfuscate(secret: String): Pair<ByteArray, ByteArray> {
+    if (secret.isEmpty()) return ByteArray(0) to ByteArray(0)
+    val key = MessageDigest.getInstance("SHA-256")
+        .digest("mco-tmdb:$secret".toByteArray(Charsets.UTF_8))
+    val data = secret.toByteArray(Charsets.UTF_8)
+    val encoded = ByteArray(data.size) { i -> (data[i].toInt() xor key[i % key.size].toInt()).toByte() }
+    return encoded to key
+}
+
+fun ByteArray.toJavaArrayLiteral(): String = joinToString(prefix = "{", postfix = "}", separator = ",")
+
+val (tmdbTokenData, tmdbTokenKey) = xorObfuscate(localProperties.getProperty("TMDB_ACCESS_TOKEN").orEmpty())
+
 android {
     namespace = "com.hermaone.mcoassessmenttmdb.core"
     compileSdk {
@@ -25,11 +39,8 @@ android {
 
         buildConfigField("String", "BASE_URL", "\"https://api.themoviedb.org/3/\"")
         buildConfigField("String", "IMAGE_BASE_URL", "\"https://image.tmdb.org/t/p/\"")
-        buildConfigField(
-            "String",
-            "TMDB_ACCESS_TOKEN",
-            "\"${localProperties.getProperty("TMDB_ACCESS_TOKEN").orEmpty()}\"",
-        )
+        buildConfigField("byte[]", "TMDB_TOKEN_DATA", tmdbTokenData.toJavaArrayLiteral())
+        buildConfigField("byte[]", "TMDB_TOKEN_KEY", tmdbTokenKey.toJavaArrayLiteral())
     }
 
     compileOptions {

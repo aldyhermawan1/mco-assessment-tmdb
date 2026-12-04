@@ -9,6 +9,7 @@ import com.hermaone.mcoassessmenttmdb.core.network.helper.ConnectivityCheckerImp
 import com.hermaone.mcoassessmenttmdb.core.network.interceptor.AuthInterceptor
 import com.hermaone.mcoassessmenttmdb.core.network.interceptor.ConnectivityInterceptor
 import com.hermaone.mcoassessmenttmdb.core.network.interceptor.NonJsonResponseInterceptor
+import com.hermaone.mcoassessmenttmdb.core.network.utils.TokenDecoder
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -24,7 +25,7 @@ val networkModule = module {
 
     single { ConnectivityInterceptor(get()) }
     single { NonJsonResponseInterceptor() }
-    single { AuthInterceptor(BuildConfig.TMDB_ACCESS_TOKEN) }
+    single { AuthInterceptor(TokenDecoder.decode(BuildConfig.TMDB_TOKEN_DATA, BuildConfig.TMDB_TOKEN_KEY)) }
     single {
         ChuckerInterceptor.Builder(androidContext())
             .collector(ChuckerCollector(androidContext()))

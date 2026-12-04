@@ -65,7 +65,7 @@ To copy the keystore as base64 on Windows:
 
 The workflow also needs **Settings → Actions → General → Workflow permissions → Read and write permissions** to create releases.
 
-Note that the TMDB token is compiled into the APK, so anyone with the APK can extract it. The secrets keep it out of the repository, not out of the app.
+Note that the TMDB token still ships inside the APK. The secrets keep it out of the repository, not out of the app. At build time `core/build.gradle.kts` XORs the token with a key derived from it and stores both as byte arrays in `BuildConfig`, and `TokenDecoder` rebuilds it at runtime. That keeps the token from showing up as a plain string to `strings`, jadx, or scrapers searching APKs for `eyJ…`. It is light obfuscation, not protection: anyone determined can still recover it from the decoding code, from memory, or from the `Authorization` header. This is acceptable here because a TMDB read access token is read-only and can be regenerated in TMDB settings if it leaks. A production app would keep the token on a small backend proxy that forwards requests to TMDB, so it never reaches the device.
 
 ## Tech stack
 

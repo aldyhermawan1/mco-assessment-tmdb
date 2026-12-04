@@ -31,6 +31,7 @@ fun FullScreenMessage(
     message: String,
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null,
+    title: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -39,6 +40,13 @@ fun FullScreenMessage(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (title != null) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,

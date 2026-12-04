@@ -53,13 +53,6 @@ data class HomeTabState(
                 else -> ScreenError.GENERIC
             }
         }
-
-    /** Null for a part that loaded or is loading. */
-    private fun ScreenState<Any>.toScreenError(): ScreenError? = when (this) {
-        ScreenState.Offline -> ScreenError.OFFLINE
-        is ScreenState.Error -> throwable.toScreenError()
-        else -> null
-    }
 }
 
 /** What the UI renders. */

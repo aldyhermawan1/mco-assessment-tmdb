@@ -3,6 +3,9 @@ package com.hermaone.mcoassessmenttmdb.data.media.remote
 import com.hermaone.mcoassessmenttmdb.core.base.RemoteDataSource
 import com.hermaone.mcoassessmenttmdb.core.network.model.PagedResponse
 import com.hermaone.mcoassessmenttmdb.core.network.utils.safeApiCall
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.MediaDetailResponse
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.ReviewResponse
+import com.hermaone.mcoassessmenttmdb.data.detail.model.response.VideoResponse
 import com.hermaone.mcoassessmenttmdb.data.media.model.response.GenreResponse
 import com.hermaone.mcoassessmenttmdb.data.media.model.response.MediaItemResponse
 import com.hermaone.mcoassessmenttmdb.data.media.path
@@ -21,6 +24,12 @@ interface MediaRemoteDataSource : RemoteDataSource {
     suspend fun getByGenre(mediaType: MediaType, genreId: Int, page: Int): MediaPage
 
     suspend fun search(mediaType: MediaType, query: String, page: Int): MediaPage
+
+    suspend fun getDetail(mediaType: MediaType, id: Int): MediaDetailResponse
+
+    suspend fun getVideos(mediaType: MediaType, id: Int): List<VideoResponse>
+
+    suspend fun getReviews(mediaType: MediaType, id: Int, page: Int): PagedResponse<ReviewResponse>
 }
 
 class MediaRemoteDataSourceImpl(
@@ -48,4 +57,13 @@ class MediaRemoteDataSourceImpl(
 
     override suspend fun search(mediaType: MediaType, query: String, page: Int): MediaPage =
         safeApiCall { apiClient.search(type = mediaType.path, query = query, page = page) }
+
+    override suspend fun getDetail(mediaType: MediaType, id: Int): MediaDetailResponse =
+        safeApiCall { apiClient.getDetail(mediaType.path, id) }
+
+    override suspend fun getVideos(mediaType: MediaType, id: Int): List<VideoResponse> =
+        safeApiCall { apiClient.getVideos(mediaType.path, id) }.results
+
+    override suspend fun getReviews(mediaType: MediaType, id: Int, page: Int): PagedResponse<ReviewResponse> =
+        safeApiCall { apiClient.getReviews(mediaType.path, id, page) }
 }

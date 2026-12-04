@@ -1,25 +1,21 @@
 package com.hermaone.mcoassessmenttmdb.presentation.list
 
-import android.widget.Toast
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
 import com.hermaone.mcoassessmenttmdb.domain.list.model.MediaListSource
 import com.hermaone.mcoassessmenttmdb.navigation.AppNavKey
+import com.hermaone.mcoassessmenttmdb.navigation.DetailDestination
 import com.hermaone.mcoassessmenttmdb.navigation.MediaListDestination
 import com.hermaone.mcoassessmenttmdb.navigation.back
+import com.hermaone.mcoassessmenttmdb.navigation.goTo
 
 fun EntryProviderScope<AppNavKey>.mediaListNavigation(backStack: MutableList<AppNavKey>) {
     entry<MediaListDestination> { destination ->
-        val context = LocalContext.current
         MediaListRoute(
             mediaType = destination.mediaType,
             source = destination.source.toDomain(),
             onNavigateBack = { backStack.back() },
-            // TODO: replace the toast with backStack.goTo(...) once the detail screen exists
-            onNavigateToDetail = { type, id ->
-                Toast.makeText(context, "$type $id", Toast.LENGTH_SHORT).show()
-            },
+            onNavigateToDetail = { type, id -> backStack.goTo(DetailDestination(type, id)) },
         )
     }
 }

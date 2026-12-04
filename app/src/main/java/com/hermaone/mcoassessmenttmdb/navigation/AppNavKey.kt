@@ -31,3 +31,7 @@ data class MediaListDestination(val mediaType: MediaType, val source: Source) : 
         data class Genre(val id: Int, val name: String) : Source
     }
 }
+
+/** One movie or TV show. */
+@Serializable
+data class DetailDestination(val mediaType: MediaType, val id: Int) : AppNavKey

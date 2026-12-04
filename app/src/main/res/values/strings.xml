@@ -40,4 +40,19 @@
     <string name="home_error_title">Something went wrong</string>
     <string name="home_error_message">We couldn\'t reach TMDB.</string>
     <string name="home_unauthorized_title">Session problem</string>
+
+    <string name="search_back">Back</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_idle_title_movies">Search movies by title</string>
+    <string name="search_idle_title_tv">Search TV shows by title</string>
+    <string name="search_idle_message">Results appear after %1$d characters.</string>
+    <string name="search_keep_typing">Keep typing…</string>
+    <plurals name="search_more_characters">
+        <item quantity="one">%1$d more character to start searching.</item>
+        <item quantity="other">%1$d more characters to start searching.</item>
+    </plurals>
+    <string name="search_empty_title">No results for “%1$s”</string>
+    <string name="search_empty_message">Check the spelling or try another title.</string>
+    <string name="search_append_error">Couldn\'t load more</string>
+    <string name="search_end">You\'ve reached the end</string>
 </resources>

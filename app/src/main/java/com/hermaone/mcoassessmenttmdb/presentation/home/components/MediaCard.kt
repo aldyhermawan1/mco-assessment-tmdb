@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.hermaone.mcoassessmenttmdb.presentation.common.ShimmerBox
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme

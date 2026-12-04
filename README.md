@@ -30,6 +30,40 @@ The token ends up in `BuildConfig.TMDB_ACCESS_TOKEN` of the `:core` module. If i
 ./gradlew testDebugUnitTest    # run unit tests
 ```
 
+### Release signing
+
+Release builds are signed when `local.properties` has the keystore entries. The keystore itself sits in `jks/`, which is gitignored:
+
+```properties
+RELEASE_STORE_FILE=jks/mco-assessment-tmdb-keystore
+RELEASE_STORE_PASSWORD=...
+RELEASE_KEY_ALIAS=...
+RELEASE_KEY_PASSWORD=...
+```
+
+Without these entries `assembleRelease` still works, but the APK is unsigned.
+
+## CI/CD
+
+[`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) runs on every push to `develop` (a merged PR or a direct push), and can also be started by hand from the Actions tab. It runs the unit tests, builds the signed release APK and the debug APK, and publishes both to a prerelease named `v1.0.<run number>-dev` on the Releases page.
+
+No secret is committed. The workflow rebuilds `local.properties` and the keystore from two repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `LOCAL_PROPERTIES` | The contents of your `local.properties` (`TMDB_ACCESS_TOKEN` and the `RELEASE_*` entries). The `sdk.dir` line is dropped on CI. |
+| `RELEASE_KEYSTORE_BASE64` | The keystore, base64-encoded |
+
+To copy the keystore as base64 on Windows:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("jks\mco-assessment-tmdb-keystore")) | Set-Clipboard
+```
+
+The workflow also needs **Settings → Actions → General → Workflow permissions → Read and write permissions** to create releases.
+
+Note that the TMDB token is compiled into the APK, so anyone with the APK can extract it. The secrets keep it out of the repository, not out of the app.
+
 ## Tech stack
 
 | Area | Library |

@@ -1,0 +1,74 @@
+name: Android Release
+
+# Every push to develop (a merged PR or a direct push) builds the app and publishes
+# a prerelease with the signed release APK and the debug APK.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore secrets (local.properties and keystore)
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$LOCAL_PROPERTIES" ] || [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing LOCAL_PROPERTIES or RELEASE_KEYSTORE_BASE64 repository secret"
+            exit 1
+          fi
+          # sdk.dir from a developer machine would point at a path that doesn't exist here
+          printf '%s\n' "$LOCAL_PROPERTIES" | grep -v '^sdk\.dir=' > local.properties
+          mkdir -p jks
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > jks/mco-assessment-tmdb-keystore
+
+      - name: Unit tests and build APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug assembleRelease
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/mco-tmdb-${VERSION_NAME}-release.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/mco-tmdb-${VERSION_NAME}-debug.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}-dev
+          name: v${{ env.VERSION_NAME }}-dev
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          generate_release_notes: true
+          files: dist/*.apk
+
+      - name: Remove secrets from runner
+        if: always()
+        run: rm -f local.properties jks/mco-assessment-tmdb-keystore

@@ -8,3 +8,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+/app/release/
+
+# Release signing keys (CI gets them from GitHub secrets)
+/jks/
+*.jks
+*.keystore

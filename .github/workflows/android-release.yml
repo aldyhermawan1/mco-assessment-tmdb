@@ -1,7 +1,7 @@
 name: Android Release
 
 # Every push to develop (a merged PR or a direct push) builds the app and publishes
-# a prerelease with the signed release APK and the debug APK.
+# a release with the signed release APK and the debug APK.
 on:
   push:
     branches: [develop]

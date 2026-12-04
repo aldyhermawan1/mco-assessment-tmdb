@@ -10,6 +10,9 @@
 
     <string name="action_retry">Retry</string>
 
+    <string name="paging_append_error">Couldn\'t load more</string>
+    <string name="paging_end">You\'ve reached the end</string>
+
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_no_connection">No internet connection. Check your network and try again.</string>
     <string name="error_timeout">The request took too long. Please try again.</string>
@@ -53,6 +56,12 @@
     </plurals>
     <string name="search_empty_title">No results for “%1$s”</string>
     <string name="search_empty_message">Check the spelling or try another title.</string>
-    <string name="search_append_error">Couldn\'t load more</string>
-    <string name="search_end">You\'ve reached the end</string>
+    
+    <string name="list_back">Back</string>
+    <string name="list_layout">Layout</string>
+    <string name="list_layout_grid">Grid layout</string>
+    <string name="list_layout_row">List layout</string>
+    <string name="list_title_rank">%1$d. %2$s</string>
+    <string name="list_empty_title">Nothing here yet</string>
+    <string name="list_empty_message">TMDB has no titles for this list right now. Check back later.</string>
 </resources>

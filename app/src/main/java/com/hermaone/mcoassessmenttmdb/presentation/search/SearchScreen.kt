@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,20 +37,18 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.hermaone.mcoassessmenttmdb.R
-import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
-import com.hermaone.mcoassessmenttmdb.core.exceptions.ConnectionLostException
-import com.hermaone.mcoassessmenttmdb.core.exceptions.HostResolutionException
 import com.hermaone.mcoassessmenttmdb.core.state.Render
 import com.hermaone.mcoassessmenttmdb.core.state.renderAppend
 import com.hermaone.mcoassessmenttmdb.domain.home.model.MediaType
 import com.hermaone.mcoassessmenttmdb.domain.search.model.SearchResult
-import com.hermaone.mcoassessmenttmdb.presentation.common.AppendError
 import com.hermaone.mcoassessmenttmdb.presentation.common.AppendLoading
-import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenMessage
-import com.hermaone.mcoassessmenttmdb.presentation.common.toUserMessage
+import com.hermaone.mcoassessmenttmdb.presentation.common.EndOfList
+import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRow
+import com.hermaone.mcoassessmenttmdb.presentation.common.MediaRowSkeleton
+import com.hermaone.mcoassessmenttmdb.presentation.common.PagingAppendError
+import com.hermaone.mcoassessmenttmdb.presentation.common.PagingFullScreenError
+import com.hermaone.mcoassessmenttmdb.presentation.common.ratingLabel
 import com.hermaone.mcoassessmenttmdb.presentation.search.components.SearchField
-import com.hermaone.mcoassessmenttmdb.presentation.search.components.SearchResultRow
-import com.hermaone.mcoassessmenttmdb.presentation.search.components.SearchResultRowSkeleton
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 import kotlinx.coroutines.flow.flowOf
 import org.koin.androidx.compose.koinViewModel
@@ -143,7 +140,7 @@ private fun SearchResults(
     val listState = rememberLazyListState()
     results.Render(
         onLoading = { SearchSkeleton(modifier) },
-        onError = { error -> SearchError(error, results::retry, modifier) },
+        onError = { error -> PagingFullScreenError(error, results::retry, modifier) },
         onEmpty = {
             SearchMessage(
                 title = stringResource(R.string.search_empty_title, state.searchedQuery.orEmpty()),
@@ -157,38 +154,27 @@ private fun SearchResults(
                 // and a duplicate key crashes LazyColumn
                 items(count = items.itemCount) { index ->
                     items[index]?.let { result ->
-                        SearchResultRow(result = result, onClick = { onIntent(SearchIntent.ClickItem(result)) })
+                        MediaRow(
+                            title = result.title,
+                            posterUrl = result.posterUrl,
+                            meta = (result.releaseYear ?: stringResource(R.string.home_date_tba)) +
+                                " · " + ratingLabel(result.rating),
+                            overview = result.overview,
+                            onClick = { onIntent(SearchIntent.ClickItem(result)) },
+                        )
                     }
                 }
                 renderAppend(
                     items = items,
                     onLoading = { AppendLoading() },
-                    onError = { error ->
-                        AppendError(
-                            message = stringResource(R.string.search_append_error) + "\n" + error.toUserMessage(),
-                            onRetry = items::retry,
-                        )
-                    },
+                    onError = { error -> PagingAppendError(error = error, onRetry = items::retry) },
                 )
                 val append = items.loadState.append
                 if (append is LoadState.NotLoading && append.endOfPaginationReached) {
-                    item(key = "end") { EndOfResults() }
+                    item(key = "end") { EndOfList() }
                 }
             }
         },
-    )
-}
-
-@Composable
-private fun EndOfResults() {
-    Text(
-        text = stringResource(R.string.search_end),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
     )
 }
 
@@ -253,31 +239,11 @@ private fun SearchMessage(
 }
 
 @Composable
-private fun SearchError(error: Throwable, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val offline = error is ConnectionLostException || error is HostResolutionException
-    val unauthorized = (error as? ApiException)?.httpStatusCode == HTTP_UNAUTHORIZED
-    val [title, message] = when {
-        offline -> R.string.home_offline_title to R.string.home_offline_message
-        unauthorized -> R.string.home_unauthorized_title to R.string.error_unauthorized
-        else -> R.string.home_error_title to R.string.home_error_message
-    }
-    FullScreenMessage(
-        title = stringResource(title),
-        message = stringResource(message),
-        // Retrying cannot fix a rejected token
-        onRetry = onRetry.takeUnless { unauthorized },
-        modifier = modifier,
-    )
-}
-
-@Composable
 private fun SearchSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier.verticalScroll(rememberScrollState(), enabled = false)) {
-        listOf(0.72f, 0.58f, 0.8f, 0.64f, 0.76f, 0.52f, 0.68f).forEach { SearchResultRowSkeleton(it) }
+        listOf(0.72f, 0.58f, 0.8f, 0.64f, 0.76f, 0.52f, 0.68f).forEach { MediaRowSkeleton(it) }
     }
 }
-
-private const val HTTP_UNAUTHORIZED = 401
 
 @Preview
 @Composable

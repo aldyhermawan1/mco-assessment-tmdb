@@ -1,6 +1,7 @@
 package com.hermaone.mcoassessmenttmdb.di
 
 import com.hermaone.mcoassessmenttmdb.data.home.HomeRepositoryImpl
+import com.hermaone.mcoassessmenttmdb.data.home.local.GenreCache
 import com.hermaone.mcoassessmenttmdb.data.home.remote.HomeApiClient
 import com.hermaone.mcoassessmenttmdb.data.home.remote.HomeRemoteDataSource
 import com.hermaone.mcoassessmenttmdb.data.home.remote.HomeRemoteDataSourceImpl
@@ -20,6 +21,7 @@ import retrofit2.Retrofit
 val homeModule = module {
     // Data
     single<HomeApiClient> { get<Retrofit>().create(HomeApiClient::class.java) }
+    singleOf(::GenreCache)
     singleOf(::HomeRemoteDataSourceImpl) { bind<HomeRemoteDataSource>() }
     singleOf(::HomeRepositoryImpl) { bind<HomeRepository>() }
 

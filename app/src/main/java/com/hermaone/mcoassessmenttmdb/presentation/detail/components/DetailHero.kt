@@ -1,5 +1,8 @@
 package com.hermaone.mcoassessmenttmdb.presentation.detail.components
 
+import android.content.Context
+import android.view.MotionEvent
+import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -250,7 +253,23 @@ private fun InlineYouTubePlayer(videoKey: String, onError: () -> Unit, modifier:
         }
     }
 
-    AndroidView(factory = { playerView }, modifier = modifier)
+    AndroidView(
+        factory = { TouchOwningFrameLayout(it).apply { addView(playerView) } },
+        modifier = modifier,
+    )
+}
+
+/**
+ * Keeps the page's scroll from taking over drags that start on the player, which its settings
+ * menus and seek bar need.
+ */
+private class TouchOwningFrameLayout(context: Context) : FrameLayout(context) {
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        return super.dispatchTouchEvent(event)
+    }
 }
 
 @Preview

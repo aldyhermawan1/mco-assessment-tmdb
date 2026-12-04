@@ -65,8 +65,10 @@ dependencies {
     implementation(project(":core"))
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.bundles.lifecycle)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.bundles.navigation)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose.ui)

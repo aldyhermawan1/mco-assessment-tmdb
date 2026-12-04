@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">MCO Assessment TMDB</string>
 
+    <string name="splash_logo">TMDB</string>
+    <string name="splash_tagline">Movies &amp; TV, all in one place</string>
+    <string name="splash_attribution">This app uses the TMDB API but is not endorsed or certified by TMDB.</string>
+
     <string name="discover_title">Discover Movies</string>
     <string name="discover_empty">No movies found.</string>
 

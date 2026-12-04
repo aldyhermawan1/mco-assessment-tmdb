@@ -30,7 +30,7 @@
     <string name="home_premieres">Premieres %1$s</string>
     <string name="home_premiered">Premiered %1$s</string>
     <string name="home_date_tba">Release date TBA</string>
-    <string name="home_not_rated">Not rated yet</string>
+    <string name="home_not_rated">N/A</string>
     <string name="home_genres_error">Couldn\'t load genres</string>
     <string name="home_section_error">Couldn\'t load %1$s</string>
     <string name="home_section_empty">Nothing here yet.</string>

@@ -14,4 +14,30 @@
     <string name="error_no_connection">No internet connection. Check your network and try again.</string>
     <string name="error_timeout">The request took too long. Please try again.</string>
     <string name="error_unauthorized">TMDB access token is missing or invalid.</string>
+
+    <string name="home_tab_movies">Movies</string>
+    <string name="home_tab_tv">TV shows</string>
+    <string name="home_search_movies">Search movies…</string>
+    <string name="home_search_tv">Search TV shows…</string>
+    <string name="home_genres">Genres</string>
+    <string name="home_trending">Trending this week</string>
+    <string name="home_top_rated">Top rated</string>
+    <string name="home_upcoming">Upcoming</string>
+    <string name="home_premiering_soon">Premiering soon</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_releases">Releases %1$s</string>
+    <string name="home_released">Released %1$s</string>
+    <string name="home_premieres">Premieres %1$s</string>
+    <string name="home_premiered">Premiered %1$s</string>
+    <string name="home_date_tba">Release date TBA</string>
+    <string name="home_not_rated">Not rated yet</string>
+    <string name="home_genres_error">Couldn\'t load genres</string>
+    <string name="home_section_error">Couldn\'t load %1$s</string>
+    <string name="home_section_empty">Nothing here yet.</string>
+    <string name="home_refresh_failed">Couldn\'t refresh. Showing what was loaded before.</string>
+    <string name="home_offline_title">You\'re offline</string>
+    <string name="home_offline_message">Check your connection and try again.</string>
+    <string name="home_error_title">Something went wrong</string>
+    <string name="home_error_message">We couldn\'t reach TMDB.</string>
+    <string name="home_unauthorized_title">Session problem</string>
 </resources>

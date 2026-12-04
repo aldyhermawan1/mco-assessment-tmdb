@@ -20,6 +20,7 @@ import com.hermaone.mcoassessmenttmdb.navigation.slideInFromRight
 import com.hermaone.mcoassessmenttmdb.navigation.slideOutToLeft
 import com.hermaone.mcoassessmenttmdb.navigation.slideOutToRight
 import com.hermaone.mcoassessmenttmdb.presentation.discover.discoverMovieNavigation
+import com.hermaone.mcoassessmenttmdb.presentation.home.homeNavigation
 import com.hermaone.mcoassessmenttmdb.presentation.splash.splashNavigation
 
 @Composable
@@ -49,6 +50,7 @@ fun App() {
             }
         }) {
             splashNavigation(backStack)
+            homeNavigation()
             discoverMovieNavigation(backStack)
         },
         transitionSpec = { slideInFromRight() togetherWith slideOutToLeft() },

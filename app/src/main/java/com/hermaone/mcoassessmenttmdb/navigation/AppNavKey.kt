@@ -11,3 +11,6 @@ data object SplashDestination : AppNavKey
 
 @Serializable
 data object DiscoverMovieDestination : AppNavKey
+
+@Serializable
+data object HomeDestination : AppNavKey

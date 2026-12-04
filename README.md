@@ -3,9 +3,20 @@
 [![Latest release](https://img.shields.io/github/v/release/aldyhermawan1/mco-assessment-tmdb?include_prereleases&sort=date&label=latest%20release)](https://github.com/aldyhermawan1/mco-assessment-tmdb/releases)
 [![Android Release](https://github.com/aldyhermawan1/mco-assessment-tmdb/actions/workflows/android-release.yml/badge.svg?branch=develop)](https://github.com/aldyhermawan1/mco-assessment-tmdb/actions/workflows/android-release.yml)
 
-A native Android app for browsing movies from [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
+A native Android app for browsing movies and TV shows with [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
 Built with Kotlin and Jetpack Compose. It uses Clean Architecture (data → domain → presentation), MVI for the presentation layer and Koin for dependency injection.
+
+## Features
+
+| Screen | What it does |
+| --- | --- |
+| **Splash** | Branded intro with the TMDB attribution |
+| **Home** | Movies and TV tabs, each with genres and Trending, Top rated and Upcoming rails. Pull to refresh. Every part loads and fails on its own |
+| **Search** | Searches by title as you type (3 characters minimum, debounced), with endless results |
+| **List** | Every page of a Home section or of one genre, as a grid or as rows |
+| **Detail** | Trailer played inline (YouTube), overview, genres, facts and the first reviews |
+| **Reviews** | Every review of a title, with long ones expandable |
 
 ## Getting started
 
@@ -48,7 +59,7 @@ Without these entries `assembleRelease` still works, but the APK is unsigned.
 
 ## CI/CD
 
-[`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) runs on every push to `develop` (a merged PR or a direct push), and can also be started by hand from the Actions tab. It runs the unit tests, builds the signed release APK and the debug APK, and publishes both to a prerelease named `v1.0.<run number>-dev` on the Releases page.
+[`.github/workflows/android-release.yml`](.github/workflows/android-release.yml) runs on every push to `develop` (a merged PR or a direct push), and can also be started by hand from the Actions tab. It runs the unit tests, builds the signed release APK and the debug APK, and publishes both to a release named `v1.0.<run number>` on the Releases page.
 
 No secret is committed. The workflow rebuilds `local.properties` and the keystore from two repository secrets (Settings → Secrets and variables → Actions):
 
@@ -77,7 +88,9 @@ Note that the TMDB token still ships inside the APK. The secrets keep it out of 
 | DI | Koin |
 | Networking | Retrofit 3, OkHttp 5, kotlinx.serialization |
 | Paging | Paging 3 |
+| Navigation | Navigation 3 |
 | Images | Coil 3 |
+| Video | android-youtube-player |
 | HTTP inspector | Chucker (debug builds only) |
 | Logging | Timber |
 | Testing | JUnit 4, MockK, Turbine, kotlinx-coroutines-test |
@@ -104,7 +117,7 @@ Package `com.hermaone.mcoassessmenttmdb.core`
 | `state` | `ScreenState` (Default / Loading / Success / Error / Offline) and Compose renderers, including `LazyPagingItems.Render` and `renderAppend` for endless lists |
 | `exceptions`, `error` | Typed exceptions the data layer throws: `ApiException`, `ConnectionLostException`, `TimeoutException`, `HostResolutionException`, `MalformedResponseException`, and so on |
 | `extensions` | Helpers that are safe with coroutine cancellation (`suspendRunCatching`, `isCancellation`) |
-| `pagination` | `paginatedFlow` and `StrategyPagingSource`, a Paging 3 source driven by a key strategy. `PageStrategy` handles TMDB's page-number paging |
+| `pagination` | `tmdbPagedFlow` for TMDB's paged endpoints, built on `paginatedFlow` and `StrategyPagingSource`, a Paging 3 source driven by a key strategy |
 | `network` | OkHttp/Retrofit setup, interceptors, `safeApiCall`, `PagedResponse<T>`, `TmdbImage` URL builder |
 | `di` | Koin modules: `coreModule` (dispatchers, `Json`) and `networkModule` (OkHttp, Retrofit) |
 | `utils` | `AppJson`, the single app-wide `Json` configuration |
@@ -142,37 +155,40 @@ Interceptors run in this order, outermost first:
 
 **Dependency rule:** presentation → domain ← data. The domain layer is plain Kotlin and depends on neither of the other two. The data layer implements the domain's repository interfaces.
 
-### Feature layout in `:app`
+### Layout of `:app`
 
-Each feature follows the same package structure. The `movie` feature is the reference example:
+Packages are split by layer first, then by feature:
 
 ```
 com.hermaone.mcoassessmenttmdb
-├── data/movie
-│   ├── remote/            MovieApiClient (Retrofit), MovieRemoteDataSource + Impl
-│   ├── model/response/    MovieItemResponse (@Serializable DTOs)
-│   ├── mapper/            MovieItemResponse.toDomain()
-│   └── MovieRepositoryImpl.kt
-├── domain/movie
-│   ├── model/             Movie
-│   ├── usecase/           GetDiscoverMoviesUseCase + Impl
-│   └── MovieRepository.kt
+├── data
+│   ├── media/             MediaApiClient (Retrofit), MediaRemoteDataSource + Impl, DTOs, mapper, GenreCache
+│   └── detail, home, list, reviews, search      one RepositoryImpl each (detail also has its DTOs and mapper)
+├── domain
+│   ├── media/             shared models (MediaItem, Genre, MediaType, HomeSection), genre use cases
+│   └── detail, home, list, reviews, search      repository interface and use cases
 ├── presentation
-│   ├── common/            shared views (loading / error / retry) and error-to-message mapping
-│   └── discover/          DiscoverMovieContract, DiscoverMovieViewModel, DiscoverMovieScreen, components/
-├── di/                    MovieModule, AppModules (the list Koin starts with)
-└── MCOApplication.kt      starts Koin and Timber
+│   ├── common/            cards, rows, skeletons, top bar, error and paging views
+│   └── detail, home, list, reviews, search, splash      Contract, ViewModel, Screen, Navigation, components/
+├── navigation/            AppNavKey destinations and back stack helpers
+├── di/                    one Koin module per feature, and AppModules (the list Koin starts with)
+├── ui/theme/              TMDB colours, typography, light and dark schemes
+├── App.kt                 the NavDisplay that hosts every screen
+└── TMDBApplication.kt     starts Koin and Timber
 ```
+
+All screens read the same TMDB movie and TV endpoints, so they share one API client and remote data source (`data/media`). Each feature keeps its own repository and use cases on top of it.
 
 ### Data layer
 
 - **ApiClient** is a Retrofit interface that returns `Response<T>`.
 - **RemoteDataSource** wraps each call in `safeApiCall` and returns DTOs.
-- **RepositoryImpl** maps DTOs to domain models. For paged endpoints it builds a `Flow<PagingData<T>>` with `paginatedFlow(PageStrategy(), ...)` and uses `PagedResponse.isLastPage` to stop paging.
+- **RepositoryImpl** maps DTOs to domain models. For paged endpoints it builds a `Flow<PagingData<T>>` with `tmdbPagedFlow(fetch, mapper)`, which stops at the last page or TMDB's page 500 cap.
+- **GenreCache** keeps the genres Home loaded, so other screens skip the call.
 
 ### Domain layer
 
-- **Models** are plain data classes, already shaped for the UI. For example, `posterUrl` is a full URL and `releaseYear` is extracted from the date.
+- **Models** are plain data classes, already shaped for the UI. For example, `posterUrl` is a full URL, and fields TMDB leaves empty are null.
 - **Repository interfaces** extend `BaseRepository`.
 - **Use cases** each expose one `operator fun invoke(...)` behind an interface, so ViewModels can be tested with a fake.
 
@@ -180,54 +196,69 @@ com.hermaone.mcoassessmenttmdb
 
 Every screen has a **Contract** with four types and a ViewModel that extends `BaseMviViewModel<Intent, Event, State, Effect>`:
 
-| Type | Role | Example (`discover`) |
+| Type | Role | Example (`search`) |
 | --- | --- | --- |
-| **Intent** | What the user did, sent by the UI through `onIntent()` | `SelectGenre`, `Refresh`, `ClickMovie` |
-| **Event** | What happened as a result. It's the only input to `reduce()` | `GenreChanged`, `RefreshRequested` |
-| **State** | An immutable snapshot the UI renders. Only `reduce()` changes it | `DiscoverMovieState(genreId, genreName, refreshSignal)` |
-| **Effect** | A one-off action the UI consumes once | `NavigateToDetail(movieId)` |
+| **Intent** | What the user did, sent by the UI through `onIntent()` | `ChangeQuery`, `SubmitQuery`, `ClickItem` |
+| **Event** | What happened as a result. It's the only input to `reduce()` | `QueryChanged`, `QuerySettled` |
+| **State** | An immutable snapshot the UI renders. Only `reduce()` changes it | `SearchState(mediaType, query, searchedQuery)` |
+| **Effect** | A one-off action the UI consumes once | `NavigateToDetail(mediaType, id)` |
 
 Flow: `UI ─Intent→ onIntent() ─sendEvent→ reduce(state, event) → new State → UI`. One-off actions go through `sendEffect()` → `effect` flow → the UI collects it in a `LaunchedEffect`.
 
-Paged lists live in a separate `Flow<PagingData<T>>` on the ViewModel. It's derived from `state` with `flatMapLatest` and `cachedIn(viewModelScope)`, so changing the genre or requesting a refresh in the state starts a new pager automatically.
+Paged lists live in a separate `Flow<PagingData<T>>` on the ViewModel. It's derived from `state` with `flatMapLatest` and `cachedIn(viewModelScope)`, so a new settled search query starts a new pager automatically. Screens whose input never changes (List, Reviews) create their pager once.
 
 Each screen is split in two:
 
 - **`XxxRoute`** is stateful. It gets the ViewModel with `koinViewModel()`, collects `state`, `effect` and paged items, and handles navigation callbacks.
 - **`XxxScreen`** is stateless. It takes `state`, items and `onIntent: (Intent) -> Unit`, so it's easy to preview and test.
 
+### Navigation
+
+Navigation 3 with a serializable back stack, so it survives process death. Each destination is an `AppNavKey` in `navigation/AppNavKey.kt`, and each screen registers itself with an `xxxNavigation(backStack)` function called from `App.kt`. Screens never touch the back stack: they send an Effect, and the Route turns it into a callback.
+
 ### Dependency injection
 
 Koin modules are listed in [`AppModules.kt`](app/src/main/java/com/hermaone/mcoassessmenttmdb/di/AppModules.kt) and started in `TMDBApplication`:
 
 ```kotlin
-val movieModule = module {
-    single<MovieApiClient> { get<Retrofit>().create(MovieApiClient::class.java) }
-    singleOf(::MovieRemoteDataSourceImpl) { bind<MovieRemoteDataSource>() }
-    singleOf(::MovieRepositoryImpl) { bind<MovieRepository>() }
-    factoryOf(::GetDiscoverMoviesUseCaseImpl) { bind<GetDiscoverMoviesUseCase>() }
-    viewModelOf(::DiscoverMovieViewModel)
+val searchModule = module {
+    // Data
+    singleOf(::SearchRepositoryImpl) { bind<SearchRepository>() }
+
+    // Domain
+    factoryOf(::SearchMediaUseCaseImpl) { bind<SearchMediaUseCase>() }
+
+    // Presentation. The media type comes from the destination, through parametersOf
+    viewModelOf(::SearchViewModel)
 }
 ```
+
+`MediaApiClient`, the remote data source and genres are provided once by `mediaModule`.
 
 ### Error handling
 
 1. `safeApiCall` turns failures into typed exceptions from `core.exceptions`.
 2. Paging surfaces them as `LoadState.Error`. Non-paged calls surface them through `startMviSuspend` / `startMviFlow` → `onError`.
-3. The UI maps each exception to a message with `Throwable.toUserMessage()` (`presentation/common/ErrorMessage.kt`). It offers a retry: `items.retry()` for paged lists, or an Intent otherwise.
+3. The UI maps each exception to a full-screen state with `Throwable.toScreenError()` (`presentation/common/ScreenError.kt`), or to a message with `toUserMessage()` for a failed next page. Screens with several parts show a failed part inline and keep the rest. A rejected token has no retry; everything else does: `items.retry()` for paged lists, or an Intent otherwise.
 
 ## Adding a new feature
 
-1. **Data**: add the DTOs, a Retrofit `XxxApiClient`, `XxxRemoteDataSource` + Impl (using `safeApiCall`), and a mapper.
+1. **Data**: add any new endpoint to `MediaApiClient` and `MediaRemoteDataSource` (using `safeApiCall`), with its DTOs and mapper.
 2. **Domain**: add the domain model, a `XxxRepository` interface, and `XxxUseCase` + Impl.
-3. **Data**: implement `XxxRepositoryImpl`. Use `paginatedFlow` for endless lists.
-4. **Presentation**: add `XxxContract` (Intent / Event / State / Effect), `XxxViewModel : BaseMviViewModel`, and `XxxRoute` + `XxxScreen`.
-5. **DI**: add a Koin `xxxModule` and register it in `appModules`.
-6. **Tests**: cover the success and failure cases of the ViewModel and data source.
+3. **Data**: implement `XxxRepositoryImpl`. Use `tmdbPagedFlow` for endless lists.
+4. **Presentation**: add `XxxContract` (Intent / Event / State / Effect), `XxxViewModel : BaseMviViewModel`, `XxxRoute` + `XxxScreen` and `xxxNavigation`.
+5. **Navigation**: add an `AppNavKey` destination and register `xxxNavigation` in `App.kt`.
+6. **DI**: add a Koin `xxxModule` and register it in `appModules`.
+7. **Tests**: cover the success and failure cases.
 
 ## Testing
 
-Unit tests live in each module's `src/test`:
+Unit tests live in each module's `src/test` (JUnit 4, MockK, Turbine, coroutines-test):
 
-- `core`: [`SafeApiCallTest`](core/src/test/java/com/hermaone/mcoassessmenttmdb/core/network/utils/SafeApiCallTest.kt) checks that a successful body is returned, and that TMDB error bodies, unknown hosts and timeouts become the right typed exceptions.
-- `app`: [`DiscoverMovieViewModelTest`](app/src/test/java/com/hermaone/mcoassessmenttmdb/presentation/discover/DiscoverMovieViewModelTest.kt) checks that each Intent produces the expected State change or Effect, using MockK and Turbine.
+| Module | Covers |
+| --- | --- |
+| `core` | `safeApiCall` error mapping, token decoding |
+| `app` data and domain | response mappers, endpoint selection in the remote data source, trailer picking |
+| `app` presentation | every ViewModel (Home, Search, List, Detail, Reviews) and the screen error mapping |
+
+There are no instrumented or UI tests.

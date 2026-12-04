@@ -56,7 +56,7 @@ fun mediaMeta(mediaType: MediaType, releaseDate: String?, rating: Double?, upcom
         return stringResource(label, SimpleDateFormat("d MMM", Locale.US).format(date))
     }
 
-    val year = date?.let { SimpleDateFormat("yyyy", Locale.US).format(it) } ?: tba
+    val year = yearOf(releaseDate) ?: tba
     return "${ratingLabel(rating)} · $year"
 }
 

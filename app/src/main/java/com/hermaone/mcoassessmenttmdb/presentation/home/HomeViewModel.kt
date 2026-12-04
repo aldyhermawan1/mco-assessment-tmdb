@@ -1,5 +1,6 @@
 package com.hermaone.mcoassessmenttmdb.presentation.home
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.hermaone.mcoassessmenttmdb.core.base.BaseMviViewModel
 import com.hermaone.mcoassessmenttmdb.core.extensions.isUnauthorized
@@ -14,6 +15,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
+    private val savedStateHandle: SavedStateHandle,
     private val getGenresUseCase: GetGenresUseCase,
     private val getHomeSectionUseCase: GetHomeSectionUseCase,
 ) : BaseMviViewModel<HomeIntent, HomeEvent, HomeState, HomeEffect>(HomeState()) {
@@ -23,6 +25,10 @@ class HomeViewModel(
     private val jobs = mutableMapOf<Pair<MediaType, HomeSection?>, Job>()
 
     init {
+        // The selected tab survives process death
+        savedStateHandle.get<String>(KEY_TAB)
+            ?.let { saved -> MediaType.entries.firstOrNull { it.name == saved } }
+            ?.let { sendEvent(HomeEvent.TabSelected(it)) }
         loadTabOnce(state.value.selectedTab)
     }
 
@@ -30,6 +36,7 @@ class HomeViewModel(
         val mediaType = state.value.selectedTab
         when (intent) {
             is HomeIntent.SelectTab -> {
+                savedStateHandle[KEY_TAB] = intent.mediaType.name
                 sendEvent(HomeEvent.TabSelected(intent.mediaType))
                 loadTabOnce(intent.mediaType)
             }
@@ -140,5 +147,9 @@ class HomeViewModel(
                 block = fetch,
             )
         }.also { jobs[key] = it }
+    }
+
+    private companion object {
+        const val KEY_TAB = "tab"
     }
 }

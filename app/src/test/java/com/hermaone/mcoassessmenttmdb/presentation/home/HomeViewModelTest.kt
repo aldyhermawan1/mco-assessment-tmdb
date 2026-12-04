@@ -1,5 +1,6 @@
 package com.hermaone.mcoassessmenttmdb.presentation.home
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
 import com.hermaone.mcoassessmenttmdb.presentation.common.ScreenError
@@ -45,7 +46,8 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = HomeViewModel(getGenres, getSection)
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
+        HomeViewModel(savedState, getGenres, getSection)
 
     @Test
     fun `the TV tab loads when first selected, and only once`() {
@@ -57,6 +59,17 @@ class HomeViewModelTest {
         viewModel.onIntent(HomeIntent.SelectTab(MediaType.TV))
 
         coVerify(exactly = 1) { getGenres(MediaType.TV) }
+    }
+
+    @Test
+    fun `the selected tab survives process death`() {
+        val savedState = SavedStateHandle()
+        viewModel(savedState).onIntent(HomeIntent.SelectTab(MediaType.TV))
+
+        val restored = viewModel(savedState)
+
+        assertEquals(MediaType.TV, restored.state.value.selectedTab)
+        assertEquals(ScreenState.Success(listOf(item)), restored.state.value.tvShows.sections[HomeSection.TRENDING])
     }
 
     @Test

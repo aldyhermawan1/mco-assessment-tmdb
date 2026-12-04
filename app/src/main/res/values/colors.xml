@@ -11,4 +11,5 @@
     <color name="tmdb_dark_blue">#FF0D253F</color>
     <color name="tmdb_light_blue">#FF01B4E4</color>
     <color name="tmdb_light_green">#FF90CEA1</color>
+    <color name="app_icon_background">#FF6366F1</color>
 </resources>

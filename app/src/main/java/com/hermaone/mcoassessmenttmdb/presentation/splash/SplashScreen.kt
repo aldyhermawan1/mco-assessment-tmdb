@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -81,9 +82,9 @@ private fun SplashBody() {
             verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
         ) {
             Image(
-                painter = painterResource(R.drawable.tmdb_logo),
-                contentDescription = stringResource(R.string.splash_logo),
-                modifier = Modifier.width(180.dp),
+                painter = painterResource(R.drawable.app_logo),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(120.dp),
             )
             Text(
                 text = stringResource(R.string.splash_tagline),

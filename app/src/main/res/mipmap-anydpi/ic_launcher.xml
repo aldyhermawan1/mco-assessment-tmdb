@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon for API 24-25 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="@color/app_icon_background"
+        android:pathData="M14,0H50A14,14 0,0 1,64 14V50A14,14 0,0 1,50 64H14A14,14 0,0 1,0 50V14A14,14 0,0 1,14 0Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32.96,41.84L28.56,41.84L26.81,37.29L18.8,37.29L17.15,41.84L12.85,41.84L20.66,21.8L24.94,21.8ZM25.51,33.91L22.75,26.48L20.04,33.91ZM35.12,41.84L35.12,21.8L39.17,21.8L39.17,29.69L47.1,29.69L47.1,21.8L51.15,21.8L51.15,41.84L47.1,41.84L47.1,33.08L39.17,33.08L39.17,41.84Z" />
+</vector>

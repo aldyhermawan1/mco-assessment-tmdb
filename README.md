@@ -1,5 +1,8 @@
 # MCO Assessment TMDB
 
+[![Latest release](https://img.shields.io/github/v/release/aldyhermawan1/mco-assessment-tmdb?include_prereleases&sort=date&label=latest%20release)](https://github.com/aldyhermawan1/mco-assessment-tmdb/releases)
+[![Android Release](https://github.com/aldyhermawan1/mco-assessment-tmdb/actions/workflows/android-release.yml/badge.svg?branch=develop)](https://github.com/aldyhermawan1/mco-assessment-tmdb/actions/workflows/android-release.yml)
+
 A native Android app for browsing movies from [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
 Built with Kotlin and Jetpack Compose. It uses Clean Architecture (data → domain → presentation), MVI for the presentation layer and Koin for dependency injection.

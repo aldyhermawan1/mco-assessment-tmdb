@@ -161,7 +161,7 @@ Each screen is split in two:
 
 ### Dependency injection
 
-Koin modules are listed in [`AppModules.kt`](app/src/main/java/com/hermaone/mcoassessmenttmdb/di/AppModules.kt) and started in `MCOApplication`:
+Koin modules are listed in [`AppModules.kt`](app/src/main/java/com/hermaone/mcoassessmenttmdb/di/AppModules.kt) and started in `TMDBApplication`:
 
 ```kotlin
 val movieModule = module {

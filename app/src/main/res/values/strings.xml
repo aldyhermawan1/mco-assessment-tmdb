@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">MCO Assessment TMDB</string>
+
+    <string name="discover_title">Discover Movies</string>
+    <string name="discover_empty">No movies found.</string>
+
+    <string name="action_retry">Retry</string>
+
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_no_connection">No internet connection. Check your network and try again.</string>
+    <string name="error_timeout">The request took too long. Please try again.</string>
+    <string name="error_unauthorized">TMDB access token is missing or invalid.</string>
 </resources>

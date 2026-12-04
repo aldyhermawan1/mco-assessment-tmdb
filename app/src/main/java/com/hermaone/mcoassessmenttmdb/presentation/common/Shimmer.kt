@@ -1,4 +1,4 @@
-package com.hermaone.mcoassessmenttmdb.presentation.home.components
+package com.hermaone.mcoassessmenttmdb.presentation.common
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat

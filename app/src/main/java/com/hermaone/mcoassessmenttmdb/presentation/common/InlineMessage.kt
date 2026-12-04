@@ -1,4 +1,4 @@
-package com.hermaone.mcoassessmenttmdb.presentation.home.components
+package com.hermaone.mcoassessmenttmdb.presentation.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.hermaone.mcoassessmenttmdb.R
 import com.hermaone.mcoassessmenttmdb.ui.theme.MCOAssessmentTMDBTheme
 
-/** Stands in for one part of Home that failed or is empty, leaving the rest visible. */
+/** Stands in for one part of a screen that failed or is empty, leaving the rest visible. */
 @Composable
 fun InlineMessage(message: String, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
     Surface(

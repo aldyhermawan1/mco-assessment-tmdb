@@ -98,4 +98,9 @@
     <string name="detail_reviews_empty_message">Nobody has reviewed this title on TMDB.</string>
     <string name="detail_review_rating">★ %1$s/10</string>
     <string name="detail_review_no_rating">No rating</string>
+    <string name="review_read_more">Read more</string>
+    <plurals name="reviews_count">
+        <item quantity="one">%1$d review</item>
+        <item quantity="other">%1$d reviews</item>
+    </plurals>
 </resources>

@@ -8,6 +8,7 @@ val appModules = listOf(
     coreModule,
     networkModule,
     mediaModule,
+    favoriteModule,
     homeModule,
     searchModule,
     mediaListModule,

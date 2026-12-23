@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 // Release signing lives in local.properties (never committed). On CI the file is rebuilt from the
@@ -80,6 +81,9 @@ dependencies {
     implementation(libs.bundles.coil)
     implementation(libs.youtube.player)
     implementation(libs.timber)
+
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 
     testImplementation(libs.bundles.unit.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))

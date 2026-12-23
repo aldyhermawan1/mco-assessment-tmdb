@@ -29,6 +29,7 @@
     <string name="media_not_rated">N/A</string>
 
     <string name="home_genres">Genres</string>
+    <string name="home_favorites">Favorites</string>
     <string name="home_trending">Trending this week</string>
     <string name="home_top_rated">Top rated</string>
     <string name="home_upcoming">Upcoming</string>
@@ -77,6 +78,8 @@
         <item quantity="other">%1$d seasons</item>
     </plurals>
     <string name="detail_overview">Overview</string>
+    <string name="detail_favorite_add">Add to favorites</string>
+    <string name="detail_favorite_remove">Remove from favorites</string>
     <string name="detail_overview_empty">No overview available yet.</string>
     <string name="detail_more">More</string>
     <string name="detail_less">Less</string>

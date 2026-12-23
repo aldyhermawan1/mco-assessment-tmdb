@@ -23,6 +23,7 @@ sealed interface DetailIntent {
     data object WatchOnYouTube : DetailIntent
     data class ClickGenre(val genre: Genre) : DetailIntent
     data object ClickSeeAllReviews : DetailIntent
+    data object ToggleFavorite : DetailIntent
 }
 
 /** What happened. The only input of `reduce`. */
@@ -31,6 +32,7 @@ sealed interface DetailEvent {
     data class TrailerChanged(val trailer: ScreenState<Video?>) : DetailEvent
     data class ReviewsChanged(val reviews: ScreenState<ReviewsPreview>) : DetailEvent
     data class PlaybackChanged(val playback: TrailerPlayback) : DetailEvent
+    data class FavoriteChanged(val isFavorite: Boolean) : DetailEvent
 }
 
 /** The trailer shows as a thumbnail until the user taps Play: nothing plays on its own. */
@@ -49,6 +51,8 @@ data class DetailState(
     val trailer: ScreenState<Video?> = ScreenState.Loading,
     val reviews: ScreenState<ReviewsPreview> = ScreenState.Loading,
     val playback: TrailerPlayback = TrailerPlayback.IDLE,
+    /** Read from Room, so it stays in step with the home screen. */
+    val isFavorite: Boolean = false,
 ) {
     /**
      * Set when the primary info failed, as the rest means little without it, or when the token

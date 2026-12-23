@@ -32,6 +32,7 @@ sealed interface HomeEvent {
     ) : HomeEvent
 
     data class RefreshingChanged(val mediaType: MediaType, val isRefreshing: Boolean) : HomeEvent
+    data class FavoritesChanged(val mediaType: MediaType, val items: List<MediaItem>) : HomeEvent
 }
 
 /** One tab. Every part loads and fails on its own. */
@@ -40,6 +41,8 @@ data class HomeTabState(
     val sections: Map<HomeSection, ScreenState<List<MediaItem>>> =
         HomeSection.entries.associateWith { ScreenState.Loading },
     val isRefreshing: Boolean = false,
+    /** Saved locally, so not part of [fullScreenError]. */
+    val favorites: List<MediaItem> = emptyList(),
 ) {
     /** Set when the token is rejected, or when nothing at all could be loaded. */
     val fullScreenError: ScreenError?

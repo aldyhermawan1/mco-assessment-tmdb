@@ -11,15 +11,18 @@ import com.hermaone.mcoassessmenttmdb.domain.detail.model.VideoKind
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetMediaDetailUseCase
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetReviewsPreviewUseCase
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetTrailerUseCase
+import com.hermaone.mcoassessmenttmdb.domain.favorite.FavoriteRepository
 import com.hermaone.mcoassessmenttmdb.domain.media.model.Genre
 import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import com.hermaone.mcoassessmenttmdb.presentation.common.ScreenError
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -41,6 +44,8 @@ class DetailViewModelTest {
     private val getDetail: GetMediaDetailUseCase = mockk()
     private val getTrailer: GetTrailerUseCase = mockk()
     private val getReviews: GetReviewsPreviewUseCase = mockk()
+    private val favorites: FavoriteRepository = mockk(relaxed = true)
+    private val isFavorite = MutableStateFlow(false)
 
     private val detail = MediaDetail(
         id = 7, title = "Dune", tagline = null, overview = null, posterUrl = null, backdropUrl = null,
@@ -56,6 +61,7 @@ class DetailViewModelTest {
         coEvery { getDetail(any(), any()) } returns detail
         coEvery { getTrailer(any(), any()) } returns trailer
         coEvery { getReviews(any(), any()) } returns reviews
+        every { favorites.observeIsFavorite(any(), any()) } returns isFavorite
     }
 
     @After
@@ -64,7 +70,23 @@ class DetailViewModelTest {
     }
 
     private fun TestScope.viewModel() =
-        DetailViewModel(MediaType.MOVIE, 7, getDetail, getTrailer, getReviews).also { runCurrent() }
+        DetailViewModel(MediaType.MOVIE, 7, getDetail, getTrailer, getReviews, favorites).also { runCurrent() }
+
+    @Test
+    fun `the favorite button adds, then removes`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(DetailIntent.ToggleFavorite)
+        runCurrent()
+        coVerify { favorites.add(MediaType.MOVIE, match { it.id == 7 && it.title == "Dune" }) }
+
+        isFavorite.value = true
+        runCurrent()
+        assertTrue(viewModel.state.value.isFavorite)
+        viewModel.onIntent(DetailIntent.ToggleFavorite)
+        runCurrent()
+        coVerify { favorites.remove(MediaType.MOVIE, 7) }
+    }
 
     @Test
     fun `loads every part of the given title`() = runTest(dispatcher) {

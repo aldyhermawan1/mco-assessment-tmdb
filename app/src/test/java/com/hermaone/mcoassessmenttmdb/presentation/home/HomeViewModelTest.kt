@@ -6,6 +6,7 @@ import com.hermaone.mcoassessmenttmdb.core.exceptions.ApiException
 import com.hermaone.mcoassessmenttmdb.presentation.common.ScreenError
 import com.hermaone.mcoassessmenttmdb.core.exceptions.ConnectionLostException
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
+import com.hermaone.mcoassessmenttmdb.domain.favorite.FavoriteRepository
 import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
 import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
@@ -13,9 +14,11 @@ import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenresUseCase
 import com.hermaone.mcoassessmenttmdb.domain.home.usecase.GetHomeSectionUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -33,12 +36,14 @@ class HomeViewModelTest {
     private val item = MediaItem(550, "Fight Club", null, "1999-10-15", 8.4)
     private val getGenres: GetGenresUseCase = mockk()
     private val getSection: GetHomeSectionUseCase = mockk()
+    private val favorites: FavoriteRepository = mockk(relaxed = true)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         coEvery { getGenres(any()) } returns emptyList()
         coEvery { getSection(any(), any()) } returns listOf(item)
+        every { favorites.observeFavorites(any()) } returns flowOf(emptyList())
     }
 
     @After
@@ -47,7 +52,17 @@ class HomeViewModelTest {
     }
 
     private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
-        HomeViewModel(savedState, getGenres, getSection)
+        HomeViewModel(savedState, getGenres, getSection, favorites)
+
+    @Test
+    fun `favorites show in the tab of their media type`() {
+        every { favorites.observeFavorites(MediaType.TV) } returns flowOf(listOf(item))
+
+        val state = viewModel().state.value
+
+        assertEquals(listOf(item), state.tvShows.favorites)
+        assertEquals(emptyList<MediaItem>(), state.movies.favorites)
+    }
 
     @Test
     fun `the TV tab loads when first selected, and only once`() {

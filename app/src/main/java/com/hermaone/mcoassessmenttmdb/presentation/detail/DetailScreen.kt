@@ -129,6 +129,37 @@ fun DetailScreen(
                     .statusBarsPadding()
                     .padding(8.dp),
             )
+            // Only once loaded, since it saves the title and poster
+            if (state.detail is ScreenState.Success && error == null) {
+                FavoriteButton(
+                    isFavorite = state.isFavorite,
+                    onClick = { onIntent(DetailIntent.ToggleFavorite) },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color.Black.copy(alpha = 0.4f),
+        contentColor = if (isFavorite) Color.Red else Color.White,
+        modifier = modifier.size(44.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_favorite),
+                contentDescription = stringResource(
+                    if (isFavorite) R.string.detail_favorite_remove else R.string.detail_favorite_add,
+                ),
+            )
         }
     }
 }

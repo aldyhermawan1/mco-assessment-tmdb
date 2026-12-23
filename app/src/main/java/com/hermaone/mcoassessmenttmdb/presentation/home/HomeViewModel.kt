@@ -6,6 +6,7 @@ import com.hermaone.mcoassessmenttmdb.core.base.BaseMviViewModel
 import com.hermaone.mcoassessmenttmdb.core.extensions.isUnauthorized
 import com.hermaone.mcoassessmenttmdb.core.state.ScreenState
 import com.hermaone.mcoassessmenttmdb.core.state.isSuccess
+import com.hermaone.mcoassessmenttmdb.domain.favorite.FavoriteRepository
 import com.hermaone.mcoassessmenttmdb.domain.media.model.HomeSection
 import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import com.hermaone.mcoassessmenttmdb.domain.media.usecase.GetGenresUseCase
@@ -18,6 +19,7 @@ class HomeViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val getGenresUseCase: GetGenresUseCase,
     private val getHomeSectionUseCase: GetHomeSectionUseCase,
+    private val favoriteRepository: FavoriteRepository,
 ) : BaseMviViewModel<HomeIntent, HomeEvent, HomeState, HomeEffect>(HomeState()) {
 
     private val loadedTabs = mutableSetOf<MediaType>()
@@ -30,6 +32,7 @@ class HomeViewModel(
             ?.let { saved -> MediaType.entries.firstOrNull { it.name == saved } }
             ?.let { sendEvent(HomeEvent.TabSelected(it)) }
         loadTabOnce(state.value.selectedTab)
+        MediaType.entries.forEach(::observeFavorites)
     }
 
     override fun onIntent(intent: HomeIntent) {
@@ -70,6 +73,10 @@ class HomeViewModel(
         is HomeEvent.RefreshingChanged -> currentState.updateTab(event.mediaType) {
             copy(isRefreshing = event.isRefreshing)
         }
+
+        is HomeEvent.FavoritesChanged -> currentState.updateTab(event.mediaType) {
+            copy(favorites = event.items)
+        }
     }
 
     private fun HomeState.updateTab(
@@ -78,6 +85,13 @@ class HomeViewModel(
     ): HomeState = when (mediaType) {
         MediaType.MOVIE -> copy(movies = movies.update())
         MediaType.TV -> copy(tvShows = tvShows.update())
+    }
+
+    private fun observeFavorites(mediaType: MediaType) {
+        viewModelScope.launch {
+            favoriteRepository.observeFavorites(mediaType)
+                .startMviFlow { sendEvent(HomeEvent.FavoritesChanged(mediaType, it)) }
+        }
     }
 
     private fun loadTabOnce(mediaType: MediaType) {

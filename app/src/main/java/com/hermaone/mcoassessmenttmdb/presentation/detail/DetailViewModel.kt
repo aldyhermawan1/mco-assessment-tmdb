@@ -7,6 +7,8 @@ import com.hermaone.mcoassessmenttmdb.core.state.isSuccess
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetMediaDetailUseCase
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetReviewsPreviewUseCase
 import com.hermaone.mcoassessmenttmdb.domain.detail.usecase.GetTrailerUseCase
+import com.hermaone.mcoassessmenttmdb.domain.favorite.FavoriteRepository
+import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaItem
 import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -17,6 +19,7 @@ class DetailViewModel(
     private val getMediaDetailUseCase: GetMediaDetailUseCase,
     private val getTrailerUseCase: GetTrailerUseCase,
     private val getReviewsPreviewUseCase: GetReviewsPreviewUseCase,
+    private val favoriteRepository: FavoriteRepository,
 ) : BaseMviViewModel<DetailIntent, DetailEvent, DetailState, DetailEffect>(DetailState(mediaType, id)) {
 
     private val jobs = mutableMapOf<Part, Job>()
@@ -24,6 +27,10 @@ class DetailViewModel(
     init {
         // In parallel: each part replaces its own shimmer as soon as it arrives
         Part.entries.forEach(::load)
+        viewModelScope.launch {
+            favoriteRepository.observeIsFavorite(mediaType, id)
+                .startMviFlow { sendEvent(DetailEvent.FavoriteChanged(it)) }
+        }
     }
 
     override fun onIntent(intent: DetailIntent) {
@@ -49,6 +56,8 @@ class DetailViewModel(
                 val title = (current.detail as? ScreenState.Success)?.data?.title.orEmpty()
                 sendEffect(DetailEffect.NavigateToReviews(current.mediaType, current.id, title))
             }
+
+            DetailIntent.ToggleFavorite -> toggleFavorite(current)
         }
     }
 
@@ -57,6 +66,28 @@ class DetailViewModel(
         is DetailEvent.TrailerChanged -> currentState.copy(trailer = event.trailer)
         is DetailEvent.ReviewsChanged -> currentState.copy(reviews = event.reviews)
         is DetailEvent.PlaybackChanged -> currentState.copy(playback = event.playback)
+        is DetailEvent.FavoriteChanged -> currentState.copy(isFavorite = event.isFavorite)
+    }
+
+    /** Only writes: the new value comes back through the observed flow. */
+    private fun toggleFavorite(current: DetailState) {
+        val detail = (current.detail as? ScreenState.Success)?.data ?: return
+        viewModelScope.launch {
+            startMviSuspend {
+                if (current.isFavorite) {
+                    favoriteRepository.remove(current.mediaType, current.id)
+                } else {
+                    val item = MediaItem(
+                        id = detail.id,
+                        title = detail.title,
+                        posterUrl = detail.posterUrl,
+                        releaseDate = detail.releaseDate,
+                        rating = detail.rating,
+                    )
+                    favoriteRepository.add(current.mediaType, item)
+                }
+            }
+        }
     }
 
     /** Leaving the screen releases the player, so it must not start by itself again on return. */

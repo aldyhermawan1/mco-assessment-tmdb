@@ -43,6 +43,7 @@ import com.hermaone.mcoassessmenttmdb.domain.media.model.MediaType
 import com.hermaone.mcoassessmenttmdb.presentation.common.FullScreenError
 import com.hermaone.mcoassessmenttmdb.presentation.common.labelRes
 import com.hermaone.mcoassessmenttmdb.presentation.common.searchHintRes
+import com.hermaone.mcoassessmenttmdb.presentation.home.components.FavoritesRail
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.GenreSection
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.MediaRail
 import com.hermaone.mcoassessmenttmdb.presentation.home.components.SearchBarButton
@@ -153,6 +154,15 @@ private fun HomeTabContent(
                         onClick = { onIntent(HomeIntent.ClickGenre(it)) },
                         onRetry = { onIntent(HomeIntent.RetryGenres) },
                     )
+                }
+                if (tab.favorites.isNotEmpty()) {
+                    item(key = "favorites") {
+                        FavoritesRail(
+                            mediaType = mediaType,
+                            items = tab.favorites,
+                            onItemClick = { onIntent(HomeIntent.ClickItem(it)) },
+                        )
+                    }
                 }
                 HomeSection.entries.forEach { section ->
                     item(key = section.name) {
